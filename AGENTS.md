@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project conventions
+
+- Keep the shared ASA navigation and footer in one shell, with page-specific layouts in each route, because the reference pages share branding but use distinct content compositions.
