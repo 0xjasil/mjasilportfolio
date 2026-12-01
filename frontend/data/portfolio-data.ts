@@ -93,7 +93,7 @@ export const PORTFOLIO_PROFILE = {
 };
 
 export const ASA_HOME_CONTENT = {
-  logo: "/jasil-logo.svg",
+  logo: "/jasil-portrait.png",
   taglineLine1: PORTFOLIO_PROFILE.heroHeading,
   taglineLine2: PORTFOLIO_PROFILE.heroDescription,
 };

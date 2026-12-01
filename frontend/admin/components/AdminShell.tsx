@@ -42,7 +42,7 @@ export function AdminShell({ adminSession }: AdminShellProps) {
       <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--asa-dim)] bg-[var(--asa-black)] px-6 py-4">
         <div className="flex items-center gap-4">
           <Link to="/admin" className="flex items-center gap-3">
-            <img src="/jasil-logo.svg" alt="Mohamed Jasil" className="h-6 w-auto" />
+            <img src="/jasil-portrait.png" alt="Mohamed Jasil" className="h-6 w-auto" />
             <span className="text-xs font-bold uppercase tracking-wider">
               Portfolio CMS
             </span>

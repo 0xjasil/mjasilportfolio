@@ -149,7 +149,7 @@ describe("CMS store CRUD", () => {
     expect(snap.projects.length).toBeGreaterThanOrEqual(4);
     expect(snap.projects.some((p) => p.slug === "moodest")).toBe(true);
     expect(snap.loreCards.length).toBeGreaterThanOrEqual(5);
-    expect(snap.siteContent.home.logo).toBe("/jasil-logo.svg");
+    expect(snap.siteContent.home.logo).toBe("/jasil-portrait.png");
   });
 
   it("creates, drafts/publishes, and deletes a project with preview gating", async () => {

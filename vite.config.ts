@@ -24,7 +24,7 @@ export default defineConfig(({ command }) => ({
   resolve: {
     tsconfigPaths: true,
     alias: {
-      "@": path.resolve(process.cwd(), "src"),
+      "@": path.resolve(process.cwd(), "frontend"),
       "@frontend": path.resolve(process.cwd(), "frontend"),
       "@backend": path.resolve(process.cwd(), "backend"),
     },
@@ -40,6 +40,8 @@ export default defineConfig(({ command }) => ({
   plugins: [
     tailwindcss(),
     tanstackStart({
+      // All UI source (routes, router, start, SSR entry, styles) lives in `frontend/`.
+      srcDirectory: "frontend",
       server: { entry: "server" },
     }),
     ...(command === "build"

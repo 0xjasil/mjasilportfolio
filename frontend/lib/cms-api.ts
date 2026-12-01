@@ -3,7 +3,6 @@
  *
  * The frontend never imports backend server code (store, Cloudinary, env, auth).
  * Every CMS read and write goes over the REST API defined in
- * `backend/src/app.ts`, so the UI app (`frontend/` + `src/`) and the API app
  * (`backend/`) build, run, and deploy separately.
  *
  * Base URL resolution:
@@ -12,7 +11,7 @@
  * - browser fallback: same-origin `/api` (Vite dev proxy / hosting rewrite)
  * - server fallback: `http://127.0.0.1:3001`
  */
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import type {
   CmsLoreCard,
   CmsProject,
@@ -121,14 +120,17 @@ function apiUrl(path: string): string {
 }
 
 /** Forwards the visitor's cookie so SSR loaders see the same admin session. */
-function serverCookieHeader(): string | undefined {
-  if (!import.meta.env.SSR) return undefined;
-  try {
-    return getRequestHeader("cookie");
-  } catch {
-    return undefined;
-  }
-}
+const readRequestCookie = createIsomorphicFn()
+  .client((): string | undefined => undefined)
+  .server(async (): Promise<string | undefined> => {
+    // Loaded lazily so the server-only request module stays out of the browser bundle.
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    try {
+      return getRequestHeader("cookie");
+    } catch {
+      return undefined;
+    }
+  });
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -152,7 +154,7 @@ async function apiRequest<T>(
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-  const cookie = serverCookieHeader();
+  const cookie = await readRequestCookie();
   if (cookie) headers["Cookie"] = cookie;
 
   const response = await fetch(apiUrl(path), {

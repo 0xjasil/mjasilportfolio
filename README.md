@@ -4,9 +4,8 @@ Personal software developer portfolio built with TanStack Start, React 19, TypeS
 
 ## Folder Architecture
 
-- `frontend/` — Unified UI folder: public portfolio (`components/`, `data/`, `lib/`, `pages/`) and protected CMS admin (`admin/components/`, `admin/pages/`)
+- `frontend/` — The whole UI app: public portfolio (`components/`, `data/`, `lib/`, `pages/`), protected CMS admin (`admin/components/`, `admin/pages/`), and the TanStack Router & Vite runtime entrypoints (`routes/`, `router.tsx`, `server.ts`, `start.ts`, `styles.css`)
 - `backend/` — **Standalone API service.** Own `package.json`, `tsconfig.json`, env files, and deploy config: `src/config/` (env loader), `src/schemas/` (Zod contract), `src/services/` (Cloudinary CDN), `src/store/` (CMS data), `src/app.ts` (REST routes), `src/server.ts` (Node entry), `api/index.ts` (Vercel entry)
-- `src/` — TanStack Router & Vite runtime entrypoints (`routes/`, `router.tsx`, `server.ts`, `start.ts`, `styles.css`)
 - `public/` — Static assets & `robots.txt`
 - `tests/` — Unit & routing tests
 - `backend/.data/` — Local/Node CMS data folder for the API app (configurable via `CMS_DATA_DIR`, gitignored)
@@ -29,14 +28,14 @@ The UI app only needs its API origin (`VITE_API_BASE_URL` at build time,
 `BACKEND_API_URL` at runtime); see `.env.example`.
 ## Two Separate Apps
 
-The UI (`frontend/` + `src/`) and the API (`backend/`) are independent apps that
+The UI (`frontend/`) and the API (`backend/`) are independent apps that
 communicate over HTTP. The UI never imports backend server code — every CMS read
 and write goes through `frontend/lib/cms-api.ts` against the REST routes in
 `backend/src/app.ts`.
 
 | App | Folder | Default port | Own build |
 | --- | --- | --- | --- |
-| UI (public site + admin) | `frontend/`, `src/` | 8080 | root `package.json` |
+| UI (public site + admin) | `frontend/` | 8080 | root `package.json` |
 | API (CMS, auth, Cloudinary) | `backend/` | 3001 | `backend/package.json` |
 
 The browser calls `/api/*` same-origin: Vite proxies `/api` to the backend in

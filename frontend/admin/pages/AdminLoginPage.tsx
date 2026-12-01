@@ -58,7 +58,7 @@ export function AdminLoginPage({
     <div className="flex min-h-screen flex-col justify-between bg-[var(--asa-black)] p-6 text-[var(--asa-white)]">
       <header className="flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3" aria-label="Back to site">
-          <img src="/jasil-logo.svg" alt="Mohamed Jasil" className="h-7 w-auto" />
+          <img src="/jasil-portrait.png" alt="Mohamed Jasil" className="h-7 w-auto" />
         </Link>
         <Link to="/" className="btn-bracket">
           <span>Back to portfolio</span>

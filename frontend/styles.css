@@ -1,5 +1,4 @@
 @import "tailwindcss" source(none);
-@source "../src";
 @source "../frontend";
 @import "tw-animate-css";
 
@@ -136,10 +135,6 @@
   a {
     color: inherit;
     text-decoration: none;
-  }
-
-  img[src*="jasil-logo.svg"] {
-    filter: invert(1);
   }
 
   button,
@@ -590,7 +585,8 @@
 .asa-brand img {
   display: block;
   height: 36.45px;
-  width: auto;
+  width: 36.45px;
+  object-fit: cover;
 }
 
 .asa-tagline {
@@ -890,6 +886,7 @@ html.asa-loader-nav-in .asa-nav-links > a {
   }
   .asa-brand img {
     height: 26.7px;
+    width: 26.7px;
   }
   .asa-home-title b {
     font-size: 18px;
@@ -920,11 +917,9 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .work-lockup img {
   display: block;
-  width: auto;
-  height: 36.45px;
-  transform: scale(0.4939);
-  transform-origin: 0 0;
-  margin: 0 calc(53px * -0.5061) -18.45px 0;
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
 }
 
 .work-lockup span {
@@ -1069,8 +1064,8 @@ html.asa-loader-nav-in .asa-nav-links > a {
     letter-spacing: -0.18px;
   }
   .work-lockup img {
-    transform: scale(0.357);
-    margin: 0 calc(53px * -0.643) -23.44px 0;
+    width: 13px;
+    height: 13px;
   }
   .work-filter {
     left: var(--m);
@@ -1273,11 +1268,9 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .case-lockup img {
   display: block;
-  width: auto;
-  height: 36.45px;
-  transform: scale(0.3498);
-  transform-origin: 0 0;
-  margin: 0 calc(53px * -0.6502) -23.7px 0;
+  width: 13px;
+  height: 13px;
+  object-fit: cover;
 }
 
 .case-lockup .who {
@@ -1658,7 +1651,8 @@ html.asa-loader-nav-in .asa-nav-links > a {
 .lore-header img {
   display: block;
   height: 36.45px;
-  width: auto;
+  width: 36.45px;
+  object-fit: cover;
 }
 
 .lore-content {
@@ -1711,6 +1705,7 @@ html.asa-loader-nav-in .asa-nav-links > a {
 @media (max-width: 700px) {
   .lore-header img {
     height: 26.7px;
+    width: 26.7px;
   }
 }
 

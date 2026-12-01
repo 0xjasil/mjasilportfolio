@@ -117,7 +117,7 @@ export function AdminPagesEditorPage() {
             folder="portfolio/brand"
             value={site.home.logo}
             showPreview={false}
-            placeholder="/jasil-logo.svg"
+            placeholder="/jasil-portrait.png"
             onChange={(logo) =>
               setSite({
                 ...site,

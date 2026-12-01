@@ -41,7 +41,7 @@ export interface SeedLoreCard {
 }
 
 export const ASA_HOME_CONTENT = {
-  logo: "/jasil-logo.svg",
+  logo: "/jasil-portrait.png",
   taglineLine1: "I build digital experiences that matter.",
   taglineLine2:
     "Software developer building modern websites, scalable apps & AI products.",
