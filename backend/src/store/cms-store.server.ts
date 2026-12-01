@@ -1,3 +1,4 @@
+import type { Pool } from "pg";
 import { readServerEnv } from "../config/env.server.js";
 import {
   ASA_ABOUT_SECTIONS,
@@ -22,7 +23,9 @@ declare global {
   var __asaCmsDb: CmsDatabase | undefined;
   var __asaCmsSeedVersion: string | undefined;
   var __asaSessionSecret: string | undefined;
-  var __asaStorageMode: "filesystem" | "memory" | undefined;
+  var __asaStorageMode: "postgres" | "filesystem" | "memory" | undefined;
+  var __asaPgPool: Pool | undefined;
+  var __asaPgUrl: string | undefined;
 }
 
 export function createSeedDatabase(): CmsDatabase {
@@ -107,6 +110,65 @@ export function createSeedDatabase(): CmsDatabase {
   };
 }
 
+async function getPgPool(): Promise<Pool | null> {
+  const databaseUrl = await readServerEnv("DATABASE_URL");
+  if (!databaseUrl) return null;
+
+  if (globalThis.__asaPgPool && globalThis.__asaPgUrl === databaseUrl) {
+    return globalThis.__asaPgPool;
+  }
+
+  const { Pool: PgPool } = await import("pg");
+  const isLocal =
+    databaseUrl.includes("localhost") ||
+    databaseUrl.includes("127.0.0.1") ||
+    databaseUrl.includes("sslmode=disable");
+
+  const pool = new PgPool({
+    connectionString: databaseUrl,
+    max: 5,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+  });
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS cms_state (
+      id TEXT PRIMARY KEY,
+      data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  globalThis.__asaPgPool = pool;
+  globalThis.__asaPgUrl = databaseUrl;
+  globalThis.__asaStorageMode = "postgres";
+  return pool;
+}
+
+async function readPgDb(): Promise<CmsDatabase | null> {
+  const pool = await getPgPool();
+  if (!pool) return null;
+  const res = await pool.query<{ data: unknown }>(
+    "SELECT data FROM cms_state WHERE id = $1 LIMIT 1",
+    ["primary"]
+  );
+  if (!res.rows[0]) return null;
+  const parsed = cmsDatabaseSchema.safeParse(res.rows[0].data);
+  return parsed.success ? parsed.data : null;
+}
+
+async function writePgDb(db: CmsDatabase): Promise<boolean> {
+  const pool = await getPgPool();
+  if (!pool) return false;
+  await pool.query(
+    `INSERT INTO cms_state (id, data, updated_at)
+     VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+    ["primary", JSON.stringify(db)]
+  );
+  globalThis.__asaStorageMode = "postgres";
+  return true;
+}
+
 async function resolveDataDirConfig(): Promise<{
   dirPath: string;
   dirLabel: string;
@@ -120,11 +182,21 @@ async function resolveDataDirConfig(): Promise<{
 }
 
 export async function getStorageStatus(): Promise<{
-  mode: "filesystem" | "memory";
+  mode: "postgres" | "filesystem" | "memory";
   dirLabel: string;
 }> {
+  const databaseUrl = await readServerEnv("DATABASE_URL");
+  if (databaseUrl) {
+    try {
+      await getPgPool();
+      return { mode: "postgres", dirLabel: "DATABASE_URL (PostgreSQL)" };
+    } catch {
+      // Fall through to disk/memory check if DB connection fails
+    }
+  }
+
   const configured = (await readServerEnv("CMS_DATA_DIR")) || ".data";
-  if (globalThis.__asaStorageMode) {
+  if (globalThis.__asaStorageMode && globalThis.__asaStorageMode !== "postgres") {
     return { mode: globalThis.__asaStorageMode, dirLabel: configured };
   }
   try {
@@ -172,6 +244,25 @@ async function writeDiskDb(db: CmsDatabase): Promise<void> {
 }
 
 export async function getDb(): Promise<CmsDatabase> {
+  const databaseUrl = await readServerEnv("DATABASE_URL");
+  if (databaseUrl) {
+    if (
+      globalThis.__asaCmsDb &&
+      globalThis.__asaCmsSeedVersion === CMS_SEED_VERSION &&
+      globalThis.__asaPgUrl === databaseUrl
+    ) {
+      return globalThis.__asaCmsDb;
+    }
+    const fromPg = await readPgDb();
+    const db = fromPg ?? createSeedDatabase();
+    globalThis.__asaCmsDb = db;
+    globalThis.__asaCmsSeedVersion = CMS_SEED_VERSION;
+    if (!fromPg) {
+      await writePgDb(db);
+    }
+    return db;
+  }
+
   if (
     globalThis.__asaCmsDb &&
     globalThis.__asaCmsSeedVersion === CMS_SEED_VERSION
@@ -194,7 +285,10 @@ export async function getDb(): Promise<CmsDatabase> {
 
 async function saveDb(next: CmsDatabase): Promise<CmsDatabase> {
   globalThis.__asaCmsDb = next;
-  await writeDiskDb(next);
+  const wrotePg = await writePgDb(next);
+  if (!wrotePg) {
+    await writeDiskDb(next);
+  }
   return next;
 }
 

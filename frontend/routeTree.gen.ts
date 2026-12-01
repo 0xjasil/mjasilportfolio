@@ -8,21 +8,21 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as LoreRouteImport } from './routes/lore'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminInquiriesRouteImport } from './routes/admin/inquiries'
-import { Route as AdminLoginRouteImport } from './routes/admin/login'
-import { Route as AdminLoreRouteImport } from './routes/admin/lore'
-import { Route as AdminPagesRouteImport } from './routes/admin/pages'
-import { Route as WorkIndexRouteImport } from './routes/work/index'
-import { Route as WorkSlugRouteImport } from './routes/work/$slug'
-import { Route as AdminProjectsIndexRouteImport } from './routes/admin/projects/index'
-import { Route as AdminProjectsIdRouteImport } from './routes/admin/projects/$id'
+import { Route as rootRouteImport } from './src/routes/__root'
+import { Route as IndexRouteImport } from './src/routes/index'
+import { Route as AboutRouteImport } from './src/routes/about'
+import { Route as AdminRouteImport } from './src/routes/admin'
+import { Route as ContactRouteImport } from './src/routes/contact'
+import { Route as LoreRouteImport } from './src/routes/lore'
+import { Route as AdminIndexRouteImport } from './src/routes/admin/index'
+import { Route as AdminInquiriesRouteImport } from './src/routes/admin/inquiries'
+import { Route as AdminLoginRouteImport } from './src/routes/admin/login'
+import { Route as AdminLoreRouteImport } from './src/routes/admin/lore'
+import { Route as AdminPagesRouteImport } from './src/routes/admin/pages'
+import { Route as WorkIndexRouteImport } from './src/routes/work/index'
+import { Route as WorkSlugRouteImport } from './src/routes/work/$slug'
+import { Route as AdminProjectsIndexRouteImport } from './src/routes/admin/projects/index'
+import { Route as AdminProjectsIdRouteImport } from './src/routes/admin/projects/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',

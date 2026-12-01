@@ -10,7 +10,7 @@ import {
   getAdminCmsFn,
   saveSiteContentFn,
 } from "@frontend/lib/cms-api";
-import type { CmsSiteContent } from "@backend/src/schemas/cms-types";
+import type { CmsSiteContent } from "@frontend/types/cms-types";
 
 export function AdminPagesEditorPage() {
   const queryClient = useQueryClient();

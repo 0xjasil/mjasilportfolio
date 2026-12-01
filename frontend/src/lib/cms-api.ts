@@ -17,7 +17,7 @@ import type {
   CmsProject,
   CmsSiteContent,
   InquiryInput,
-} from "@backend/src/schemas/cms-types";
+} from "@frontend/types/cms-types";
 
 export type AdminAuthMode = "password" | "studio-preview" | "unconfigured";
 
@@ -79,7 +79,7 @@ export interface SystemStatus {
   siteUrl: string;
   cloudinary: MediaStatus;
   storage: {
-    mode: "filesystem" | "memory";
+    mode: "postgres" | "filesystem" | "memory";
     dirLabel: string;
   };
 }
@@ -102,7 +102,8 @@ function stripTrailingSlash(value: string): string {
 }
 
 function readBuildEnv(): string {
-  const value = import.meta.env["VITE_API_BASE_URL"];
+  const value =
+    import.meta.env["VITE_API_BASE_URL"] ?? import.meta.env["VITE_API_URL"];
   return typeof value === "string" ? value.trim() : "";
 }
 

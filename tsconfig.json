@@ -1,12 +1,7 @@
 {
   "include": [
-    "frontend/**/*.ts",
-    "frontend/**/*.tsx",
-    "backend/**/*.ts",
-    "backend/**/*.tsx",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "vite.config.ts",
     "vitest.config.ts",
     "eslint.config.js"
   ],
@@ -15,7 +10,7 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client", "vitest/globals"],
+    "types": ["vite/client", "vitest/globals", "node"],
 
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
@@ -35,7 +30,7 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./frontend/*"],
-      "@frontend/*": ["./frontend/*"],
+      "@frontend/*": ["./frontend/src/*"],
       "@backend/*": ["./backend/*"]
     }
   }

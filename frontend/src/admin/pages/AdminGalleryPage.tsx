@@ -12,7 +12,7 @@ import {
   reorderLoreCardsFn,
   saveLoreCardFn,
 } from "@frontend/lib/cms-api";
-import type { CmsLoreCard } from "@backend/src/schemas/cms-types";
+import type { CmsLoreCard } from "@frontend/types/cms-types";
 import { LazyImage } from "@frontend/components/Motion";
 
 export function AdminGalleryPage() {

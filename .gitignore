@@ -9,21 +9,33 @@ lerna-debug.log*
 
 node_modules
 dist
+backend/dist
 dist-ssr
 .output
+frontend/.output
 .vercel
+frontend/.vercel
+backend/.vercel
 .vinxi
 .tanstack/**
+frontend/.tanstack/**
 .nitro
 *.local
 .env
 .env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
-# Wrangler / Cloudflare
+# Wrangler / Cloudflare & local data
 .wrangler/
 .dev.vars
 .data/
+backend/.data/
 
 # Editor directories and files
 .vscode/*

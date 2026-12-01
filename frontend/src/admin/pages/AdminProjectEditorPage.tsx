@@ -11,7 +11,7 @@ import {
   getAdminCmsFn,
   saveProjectFn,
 } from "@frontend/lib/cms-api";
-import { parseVimeoId, type CmsProject } from "@backend/src/schemas/cms-types";
+import { parseVimeoId, type CmsProject } from "@frontend/types/cms-types";
 import { LazyImage } from "@frontend/components/Motion";
 
 function slugify(value: string): string {

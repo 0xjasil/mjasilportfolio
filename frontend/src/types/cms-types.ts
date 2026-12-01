@@ -1,0 +1,144 @@
+import { z } from "zod";
+
+export const vimeoVideoSchema = z.object({
+  id: z.string().min(1),
+  url: z.string().min(1),
+  thumb: z.string().default(""),
+  vertical: z.boolean().optional(),
+  start: z.number().min(0).optional(),
+  title: z.string().optional(),
+});
+
+export const projectSlideSchema = z.object({
+  type: z.enum(["horizontal", "verticals", "stills"]),
+  videos: z.array(vimeoVideoSchema).optional(),
+  images: z
+    .array(
+      z.object({
+        src: z.string().min(1),
+        alt: z.string().default(""),
+      })
+    )
+    .optional(),
+});
+
+export const projectDetailsSchema = z.object({
+  relevance: z.string().default(""),
+  services: z.array(z.array(z.string())).default([]),
+  credits: z.array(z.array(z.string())).default([]),
+  slides: z.array(projectSlideSchema).default([]),
+  stills: z.array(z.string()).optional(),
+});
+
+export const cmsProjectSchema = z.object({
+  id: z.string().min(1),
+  slug: z
+    .string()
+    .min(1)
+    .regex(/^[a-zA-Z0-9_-]+$/, "Slug can only contain letters, numbers, - and _"),
+  client: z.string().min(1, "Client name is required"),
+  project: z.string().min(1, "Project title is required"),
+  extra: z.string().optional(),
+  image: z.string().min(1, "Cover image URL is required"),
+  thumb: z.string().default(""),
+  cat: z.array(z.enum(["production", "creative"])).default(["production"]),
+  highlight: z.boolean().default(false),
+  published: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).default(0),
+  vimeo: vimeoVideoSchema.nullable().default(null),
+  details: projectDetailsSchema,
+  updatedAt: z.string().default(() => new Date().toISOString()),
+});
+
+export const cmsLoreCardSchema = z.object({
+  id: z.string().min(1),
+  n: z.number().int().min(1),
+  title: z.string().min(1, "Caption is required"),
+  src: z.string().min(1, "Image URL is required"),
+  w: z.number().int().min(1).default(1000),
+  h: z.number().int().min(1).default(1000),
+  published: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).default(0),
+});
+
+export const aboutTextPartSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("text"),
+    value: z.string(),
+  }),
+  z.object({
+    type: z.literal("note"),
+    line1: z.string(),
+    line2: z.string(),
+  }),
+]);
+
+export const aboutPillarSchema = z.object({
+  num: z.string(),
+  title: z.string(),
+  text: z.string(),
+});
+
+export const aboutSectionSchema = z.object({
+  label: z.string(),
+  parts: z.array(aboutTextPartSchema),
+  items: z.array(aboutPillarSchema).nullable(),
+});
+
+export const cmsSiteContentSchema = z.object({
+  home: z.object({
+    logo: z.string().min(1),
+    taglineLine1: z.string().min(1),
+    taglineLine2: z.string().min(1),
+  }),
+  seo: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+  }),
+  aboutSections: z.array(aboutSectionSchema),
+  contact: z.object({
+    email: z.string().email(),
+    phone: z.string().min(1),
+    phoneHref: z.string().min(1),
+    addressLine1: z.string().min(1),
+    addressLine2: z.string().default(""),
+    instagram: z.string().min(1),
+    services: z.array(z.string()),
+    team: z.array(
+      z.object({
+        role: z.string(),
+        name: z.string(),
+      })
+    ),
+  }),
+});
+
+export const inquiryInputSchema = z.object({
+  name: z.string().trim().min(2, "Name is required").max(120),
+  email: z.string().trim().email("Valid email is required"),
+  brand: z.string().trim().max(120).optional().default(""),
+  scope: z.string().trim().min(1).max(120),
+  budget: z.string().trim().min(1).max(80),
+  message: z.string().trim().min(10, "Tell us a little more about the brief").max(3000),
+});
+
+export const cmsInquirySchema = inquiryInputSchema.extend({
+  id: z.string().min(1),
+  status: z.enum(["new", "reviewed", "archived"]).default("new"),
+  createdAt: z.string(),
+});
+
+export type CmsProject = z.infer<typeof cmsProjectSchema>;
+export type CmsLoreCard = z.infer<typeof cmsLoreCardSchema>;
+export type CmsAboutSection = z.infer<typeof aboutSectionSchema>;
+export type CmsSiteContent = z.infer<typeof cmsSiteContentSchema>;
+export type CmsInquiry = z.infer<typeof cmsInquirySchema>;
+export type InquiryInput = z.infer<typeof inquiryInputSchema>;
+
+export function parseVimeoId(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  if (/^\d{5,}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return match?.[1] ?? null;
+}

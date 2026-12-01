@@ -14,7 +14,7 @@ import {
   RootErrorView,
 } from "@frontend/components/PublicShell";
 import { SITE_META, buildPortfolioJsonLd } from "@frontend/lib/seo";
-import appCss from "../styles.css?url";
+import appCss from "@/styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
