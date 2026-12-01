@@ -4,7 +4,7 @@ import {
   ASA_HOME_CONTENT,
   ASA_LORE_CARDS,
   ASA_WORK,
-} from "@/frontend/data/portfolio-data";
+} from "@frontend/data/portfolio-data";
 import {
   cmsDatabaseSchema,
   type CmsDatabase,

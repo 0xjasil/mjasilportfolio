@@ -4,13 +4,13 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CloudinaryUploadField } from "@/admin/components/CloudinaryUploadField";
+import { CloudinaryUploadField } from "@admin/components/CloudinaryUploadField";
 import {
   cmsQueryKeys,
   getAdminCmsFn,
   saveSiteContentFn,
-} from "@/backend/api/cms-server-fns";
-import type { CmsSiteContent } from "@/backend/schemas/cms-types";
+} from "@backend/api/cms-server-fns";
+import type { CmsSiteContent } from "@backend/schemas/cms-types";
 
 export function AdminPagesEditorPage() {
   const queryClient = useQueryClient();

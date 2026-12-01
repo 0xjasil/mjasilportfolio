@@ -4,8 +4,8 @@ import {
   cmsQueryKeys,
   getMediaConfigFn,
   uploadMediaFn,
-} from "@/backend/api/cms-server-fns";
-import { LazyImage } from "@/frontend/components/Motion";
+} from "@backend/api/cms-server-fns";
+import { LazyImage } from "@frontend/components/Motion";
 
 export interface UploadedImageMeta {
   url: string;

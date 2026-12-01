@@ -3,9 +3,9 @@ import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
   getProjectBySlugFn,
-} from "@/backend/api/cms-server-fns";
-import { buildPageHead } from "@/frontend/lib/seo";
-import { WorkDetailPage } from "@/frontend/pages/WorkDetailPage";
+} from "@backend/api/cms-server-fns";
+import { buildPageHead } from "@frontend/lib/seo";
+import { WorkDetailPage } from "@frontend/pages/WorkDetailPage";
 
 export const Route = createFileRoute("/work/$slug")({
   validateSearch: (search: Record<string, unknown>): { preview?: boolean } => {

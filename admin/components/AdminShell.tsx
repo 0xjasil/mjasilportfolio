@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   adminLogoutFn,
   cmsQueryKeys,
-} from "@/backend/api/cms-server-fns";
+} from "@backend/api/cms-server-fns";
 
 interface AdminShellProps {
   adminSession: {

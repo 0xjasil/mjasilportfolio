@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { LazyImage, TaglineWords, VimeoBackdrop } from "@/frontend/components/Motion";
+import { LazyImage, TaglineWords, VimeoBackdrop } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
-  getPortfolioBootstrapFn } from "@/backend/api/cms-server-fns";
+  getPortfolioBootstrapFn } from "@backend/api/cms-server-fns";
 
 const HOLD_SECONDS = 6;
 const COPIES = 3;

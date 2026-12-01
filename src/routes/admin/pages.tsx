@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminPagesEditorPage } from "@/admin/pages/AdminPagesEditorPage";
-import { cmsQueryKeys, getAdminCmsFn } from "@/backend/api/cms-server-fns";
+import { AdminPagesEditorPage } from "@admin/pages/AdminPagesEditorPage";
+import { cmsQueryKeys, getAdminCmsFn } from "@backend/api/cms-server-fns";
 
 export const Route = createFileRoute("/admin/pages")({
   loader: async ({ context }) => {

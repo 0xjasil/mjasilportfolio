@@ -10,19 +10,19 @@ import {
   toggleProjectFlag,
   updateInquiryStatus,
   upsertProject,
-} from "@/backend/store/cms-store.server";
+} from "@backend/store/cms-store.server";
 import {
   cloudinaryUploadSchema,
   inquiryInputSchema,
   parseVimeoId,
-} from "@/backend/schemas/cms-types";
+} from "@backend/schemas/cms-types";
 import {
   getCloudinaryStatus,
   toCloudinaryTransformedUrl,
   uploadMediaAsset,
-} from "@/backend/services/cloudinary.server";
-import { optimizeCdnImage } from "@/frontend/lib/cdn";
-import { buildPageHead, buildPortfolioJsonLd } from "@/frontend/lib/seo";
+} from "@backend/services/cloudinary.server";
+import { optimizeCdnImage } from "@frontend/lib/cdn";
+import { buildPageHead, buildPortfolioJsonLd } from "@frontend/lib/seo";
 
 describe("CMS types & helpers", () => {
   it("extracts numeric Vimeo IDs from IDs or URLs", () => {

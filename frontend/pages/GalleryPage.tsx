@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { LazyImage } from "@/frontend/components/Motion";
+import { LazyImage } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@/backend/api/cms-server-fns";
+} from "@backend/api/cms-server-fns";
 
 const PATTERN: [number, number][] = [
   [1, 4],

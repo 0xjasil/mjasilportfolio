@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { VimeoVideo } from "@/frontend/data/portfolio-data";
-import { optimizeCdnImage } from "@/frontend/lib/cdn";
+import type { VimeoVideo } from "@frontend/data/portfolio-data";
+import { optimizeCdnImage } from "@frontend/lib/cdn";
 
 /**
  * Splits tagline lines into word-by-word masked reveal spans matching asapiece.com.

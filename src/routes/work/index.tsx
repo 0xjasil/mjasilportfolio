@@ -2,9 +2,9 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@/backend/api/cms-server-fns";
-import { buildPageHead } from "@/frontend/lib/seo";
-import { WorkPage } from "@/frontend/pages/WorkPage";
+} from "@backend/api/cms-server-fns";
+import { buildPageHead } from "@frontend/lib/seo";
+import { WorkPage } from "@frontend/pages/WorkPage";
 
 type WorkSearch = {
   cat?: "production" | "creative";

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminLoginFn,
   cmsQueryKeys,
-  getAdminSessionFn } from "@/backend/api/cms-server-fns";
+  getAdminSessionFn } from "@backend/api/cms-server-fns";
 
 export function AdminLoginPage() {
   const navigate = useNavigate();

@@ -5,14 +5,14 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CloudinaryUploadField } from "@/admin/components/CloudinaryUploadField";
+import { CloudinaryUploadField } from "@admin/components/CloudinaryUploadField";
 import {
   cmsQueryKeys,
   getAdminCmsFn,
   saveProjectFn,
-} from "@/backend/api/cms-server-fns";
-import { parseVimeoId, type CmsProject } from "@/backend/schemas/cms-types";
-import { LazyImage } from "@/frontend/components/Motion";
+} from "@backend/api/cms-server-fns";
+import { parseVimeoId, type CmsProject } from "@backend/schemas/cms-types";
+import { LazyImage } from "@frontend/components/Motion";
 
 function slugify(value: string): string {
   return value

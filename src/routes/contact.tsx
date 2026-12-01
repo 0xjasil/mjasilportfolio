@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@/backend/api/cms-server-fns";
-import { buildPageHead } from "@/frontend/lib/seo";
-import { ContactPage } from "@/frontend/pages/ContactPage";
+} from "@backend/api/cms-server-fns";
+import { buildPageHead } from "@frontend/lib/seo";
+import { ContactPage } from "@frontend/pages/ContactPage";
 
 export const Route = createFileRoute("/contact")({
   loader: async ({ context }) => {

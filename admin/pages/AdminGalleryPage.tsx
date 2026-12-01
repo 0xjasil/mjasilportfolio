@@ -4,16 +4,16 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CloudinaryUploadField } from "@/admin/components/CloudinaryUploadField";
+import { CloudinaryUploadField } from "@admin/components/CloudinaryUploadField";
 import {
   cmsQueryKeys,
   deleteLoreCardFn,
   getAdminCmsFn,
   reorderLoreCardsFn,
   saveLoreCardFn,
-} from "@/backend/api/cms-server-fns";
-import type { CmsLoreCard } from "@/backend/schemas/cms-types";
-import { LazyImage } from "@/frontend/components/Motion";
+} from "@backend/api/cms-server-fns";
+import type { CmsLoreCard } from "@backend/schemas/cms-types";
+import { LazyImage } from "@frontend/components/Motion";
 
 export function AdminGalleryPage() {
   const queryClient = useQueryClient();

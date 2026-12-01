@@ -10,7 +10,7 @@ import {
   getAdminCmsFn,
   getMediaConfigFn,
   resetCmsSeedFn,
-} from "@/backend/api/cms-server-fns";
+} from "@backend/api/cms-server-fns";
 
 export function AdminDashboardPage() {
   const queryClient = useQueryClient();

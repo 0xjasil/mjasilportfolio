@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { LazyImage, RevealWords, TagPill, VimeoBackdrop } from "@/frontend/components/Motion";
+import { LazyImage, RevealWords, TagPill, VimeoBackdrop } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-  getProjectBySlugFn } from "@/backend/api/cms-server-fns";
+  getProjectBySlugFn } from "@backend/api/cms-server-fns";
 
 type CaseStudySearch = {
   preview?: number;

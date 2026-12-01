@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { TagPill, TaglineWords } from "@/frontend/components/Motion";
-import { PORTFOLIO_PROFILE } from "@/frontend/data/portfolio-data";
+import { TagPill, TaglineWords } from "@frontend/components/Motion";
+import { PORTFOLIO_PROFILE } from "@frontend/data/portfolio-data";
 import {
   cmsQueryKeys,
-  getPortfolioBootstrapFn } from "@/backend/api/cms-server-fns";
+  getPortfolioBootstrapFn } from "@backend/api/cms-server-fns";
 
 export function AboutPage() {
   const { data } = useSuspenseQuery({

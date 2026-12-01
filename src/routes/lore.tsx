@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@/backend/api/cms-server-fns";
-import { buildPageHead } from "@/frontend/lib/seo";
-import { GalleryPage } from "@/frontend/pages/GalleryPage";
+} from "@backend/api/cms-server-fns";
+import { buildPageHead } from "@frontend/lib/seo";
+import { GalleryPage } from "@frontend/pages/GalleryPage";
 
 export const Route = createFileRoute("/lore")({
   loader: async ({ context }) => {

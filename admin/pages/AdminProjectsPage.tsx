@@ -11,8 +11,8 @@ import {
   getAdminCmsFn,
   reorderProjectsFn,
   toggleProjectFieldFn,
-} from "@/backend/api/cms-server-fns";
-import { LazyImage } from "@/frontend/components/Motion";
+} from "@backend/api/cms-server-fns";
+import { LazyImage } from "@frontend/components/Motion";
 
 export function AdminProjectsPage() {
   const queryClient = useQueryClient();
