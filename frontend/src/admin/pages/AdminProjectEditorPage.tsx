@@ -8,6 +8,7 @@ import {
 import { CloudinaryUploadField } from "@frontend/admin/components/CloudinaryUploadField";
 import {
   cmsQueryKeys,
+  deleteMediaFn,
   getAdminCmsFn,
   saveProjectFn,
 } from "@frontend/lib/cms-api";
@@ -95,17 +96,23 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
   const [creditsText, setCreditsText] = useState(
     form.details.credits.map((group) => group.join("\n")).join("\n\n")
   );
-  const [stillsText, setStillsText] = useState(
-    (form.details.stills ?? []).join("\n")
-  );
+  const initialStills = form.details.stills?.length
+    ? form.details.stills
+    : form.details.slides
+        .filter((s) => s.type === "stills")
+        .flatMap((s) => (s.images ?? []).map((img) => img.src));
+
+  const [stillSlots, setStillSlots] = useState<string[]>(initialStills);
+  const [showBulkStills, setShowBulkStills] = useState(false);
+  const [deletingStillIdx, setDeletingStillIdx] = useState<number | null>(null);
   const [activeUploads, setActiveUploads] = useState(0);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const formRef = useRef(form);
   formRef.current = form;
-  const stillsRef = useRef(stillsText);
-  stillsRef.current = stillsText;
+  const stillsRef = useRef(stillSlots);
+  stillsRef.current = stillSlots;
 
   useEffect(() => {
     if (id !== "new" || typeof window === "undefined") return;
@@ -116,7 +123,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
     }
   }, [id, form]);
 
-  const buildPayload = (base: CmsProject, nextStillsText = stillsText): CmsProject => {
+  const buildPayload = (base: CmsProject, nextStills = stillSlots): CmsProject => {
     const parsedVimeoId = parseVimeoId(vimeoInput);
     const servicesList = servicesText
       .split("\n")
@@ -131,8 +138,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           .filter(Boolean)
       )
       .filter((g) => g.length > 0);
-    const stillsList = nextStillsText
-      .split("\n")
+    const stillsList = nextStills
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -182,20 +188,57 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
     };
   };
 
-  const persistUploadedMedia = async (updatedForm: CmsProject, nextStillsText?: string) => {
+  const persistUploadedMedia = async (updatedForm: CmsProject, nextStills?: string[]) => {
     if (id === "new" || !updatedForm.image.trim()) return;
     try {
       const saved = await saveProjectFn({
-        data: buildPayload(updatedForm, nextStillsText),
+        data: buildPayload(updatedForm, nextStills ?? stillsRef.current),
       });
       setForm((prev) => ({ ...prev, updatedAt: saved.updatedAt }));
-      setSaveMsg("Uploaded image synced to database.");
+      setSaveMsg("Media changes synced to database.");
       await queryClient.invalidateQueries({ queryKey: ["cms"] });
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Image uploaded, but auto-save failed."
+        err instanceof Error ? err.message : "Media updated, but auto-save failed."
       );
     }
+  };
+
+  const removeStillAt = async (idx: number) => {
+    const targetUrl = stillsRef.current[idx]?.trim() ?? "";
+    const nextSlots = stillsRef.current.filter((_, i) => i !== idx);
+    stillsRef.current = nextSlots;
+    setStillSlots(nextSlots);
+    setDeletingStillIdx(idx);
+    setErrorMsg(null);
+    try {
+      if (id !== "new" && formRef.current.image.trim()) {
+        await persistUploadedMedia(formRef.current, nextSlots);
+      }
+      if (targetUrl.includes("res.cloudinary.com")) {
+        const res = await deleteMediaFn({ url: targetUrl });
+        if (res.deleted) {
+          setSaveMsg("Still removed and deleted from Cloudinary CDN ✓");
+        }
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Still removed, but cloud delete failed."
+      );
+    } finally {
+      setDeletingStillIdx(null);
+    }
+  };
+
+  const moveStill = (idx: number, delta: number) => {
+    const target = idx + delta;
+    if (target < 0 || target >= stillSlots.length) return;
+    const next = [...stillSlots];
+    const [moved] = next.splice(idx, 1);
+    if (moved === undefined) return;
+    next.splice(target, 0, moved);
+    stillsRef.current = next;
+    setStillSlots(next);
   };
 
   const saveMutation = useMutation({
@@ -425,6 +468,14 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
                   image: url,
                 }))
               }
+              onDeleted={() => {
+                const nextForm: CmsProject = {
+                  ...formRef.current,
+                  image: "",
+                };
+                formRef.current = nextForm;
+                setForm(nextForm);
+              }}
               onUploaded={(res) => {
                 const latest = formRef.current;
                 const shouldSyncThumb =
@@ -450,6 +501,12 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
               placeholder="https://res.cloudinary.com/..."
               onUploadingChange={(u) => setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
               onChange={(url) => setForm((prev) => ({ ...prev, thumb: url }))}
+              onDeleted={() => {
+                const nextForm: CmsProject = { ...formRef.current, thumb: "" };
+                formRef.current = nextForm;
+                setForm(nextForm);
+                void persistUploadedMedia(nextForm);
+              }}
               onUploaded={(res) => {
                 const nextForm: CmsProject = { ...formRef.current, thumb: res.url };
                 formRef.current = nextForm;
@@ -559,35 +616,164 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           </label>
         </div>
 
-        <div className="space-y-3">
-          <label className="block">
-            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
-              Stills Gallery URLs (one URL per line — enables [STILLS] drawer)
-            </span>
-            <textarea
-              rows={3}
-              value={stillsText}
-              onChange={(e) => setStillsText(e.target.value)}
-              placeholder="https://res.cloudinary.com/..."
-              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 font-mono text-xs focus:border-[var(--asa-white)] focus:outline-none"
-            />
-          </label>
+        <div className="space-y-4 border-t border-[var(--asa-dim)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-bold uppercase text-[var(--asa-white)]">
+                Case Study Stills &amp; Carousel Slides (
+                {stillSlots.filter((s) => s.trim()).length})
+              </h3>
+              <p className="mt-0.5 text-[10px] text-[var(--asa-gray)]">
+                Upload 1 or multiple screenshots via batch dropzone or add
+                individual upload slots. Deleting a still also removes its asset
+                from Cloudinary CDN.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-bracket"
+                onClick={() => setStillSlots((prev) => [...prev, ""])}
+              >
+                <span>+ Add Still Slot</span>
+              </button>
+              <button
+                type="button"
+                className="btn-bracket"
+                onClick={() => setShowBulkStills((v) => !v)}
+              >
+                <span>{showBulkStills ? "Hide Bulk URLs" : "Bulk URLs"}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Option A: Multi-file batch uploader */}
           <CloudinaryUploadField
-            label="Upload Stills"
+            label="Batch Upload Stills"
             folder="portfolio/stills"
             value=""
             multiple
             showPreview={false}
-            onUploadingChange={(u) => setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
+            onUploadingChange={(u) =>
+              setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))
+            }
             onChange={() => {}}
             onUploaded={(res) => {
-              const cur = stillsRef.current.trim();
-              const nextText = cur ? `${cur}\n${res.url}` : res.url;
-              stillsRef.current = nextText;
-              setStillsText(nextText);
-              void persistUploadedMedia(formRef.current, nextText);
+              const cleaned = stillsRef.current.filter((u) => u.trim().length > 0);
+              const nextSlots = [...cleaned, res.url];
+              stillsRef.current = nextSlots;
+              setStillSlots(nextSlots);
+              void persistUploadedMedia(formRef.current, nextSlots);
             }}
           />
+
+          {/* Option B: Individual still slots with preview, reorder, upload/paste & cloud delete */}
+          {stillSlots.length > 0 && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {stillSlots.map((stillUrl, idx) => (
+                <div
+                  key={`${idx}-${stillUrl.slice(0, 24)}`}
+                  className="space-y-3 border border-[var(--asa-dim)] bg-[var(--asa-faint)] p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase text-[var(--asa-gray)]">
+                      Still {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveStill(idx, -1)}
+                        className="border border-[var(--asa-dim)] px-1.5 py-0.5 text-[10px] hover:border-[var(--asa-white)] disabled:opacity-30"
+                        title="Move up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === stillSlots.length - 1}
+                        onClick={() => moveStill(idx, 1)}
+                        className="border border-[var(--asa-dim)] px-1.5 py-0.5 text-[10px] hover:border-[var(--asa-white)] disabled:opacity-30"
+                        title="Move down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingStillIdx === idx}
+                        onClick={() => void removeStillAt(idx)}
+                        className="border border-destructive/70 px-2 py-0.5 text-[10px] font-bold uppercase text-destructive hover:bg-destructive hover:text-[var(--asa-white)] disabled:opacity-50"
+                      >
+                        {deletingStillIdx === idx ? "Deleting..." : "Delete"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {stillUrl.trim() && (
+                    <div className="overflow-hidden border border-[var(--asa-dim)] bg-[var(--asa-black)]">
+                      <LazyImage
+                        src={stillUrl}
+                        alt={`Still ${idx + 1}`}
+                        widthHint={480}
+                        className="aspect-[16/10] w-full object-cover object-top"
+                      />
+                    </div>
+                  )}
+
+                  <CloudinaryUploadField
+                    label={`Still ${idx + 1} URL`}
+                    folder="portfolio/stills"
+                    value={stillUrl}
+                    showPreview={false}
+                    placeholder="https://res.cloudinary.com/..."
+                    onUploadingChange={(u) =>
+                      setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))
+                    }
+                    onChange={(nextUrl) => {
+                      const nextSlots = stillsRef.current.map((item, i) =>
+                        i === idx ? nextUrl : item
+                      );
+                      stillsRef.current = nextSlots;
+                      setStillSlots(nextSlots);
+                    }}
+                    onUploaded={(res) => {
+                      const nextSlots = stillsRef.current.map((item, i) =>
+                        i === idx ? res.url : item
+                      );
+                      stillsRef.current = nextSlots;
+                      setStillSlots(nextSlots);
+                      void persistUploadedMedia(formRef.current, nextSlots);
+                    }}
+                    onDeleted={() => {
+                      const nextSlots = stillsRef.current.filter((_, i) => i !== idx);
+                      stillsRef.current = nextSlots;
+                      setStillSlots(nextSlots);
+                      void persistUploadedMedia(formRef.current, nextSlots);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {showBulkStills && (
+            <label className="block">
+              <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+                Bulk Stills URLs (one URL per line)
+              </span>
+              <textarea
+                rows={4}
+                value={stillSlots.join("\n")}
+                onChange={(e) => {
+                  const lines = e.target.value.split("\n");
+                  stillsRef.current = lines;
+                  setStillSlots(lines);
+                }}
+                placeholder="https://res.cloudinary.com/..."
+                className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 font-mono text-xs focus:border-[var(--asa-white)] focus:outline-none"
+              />
+            </label>
+          )}
         </div>
       </section>
 

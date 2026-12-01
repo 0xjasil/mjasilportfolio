@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   cmsQueryKeys,
+  deleteMediaFn,
   getMediaConfigFn,
   signMediaUploadFn,
   uploadMediaFn,
@@ -28,6 +29,7 @@ interface CloudinaryUploadFieldProps {
   onChange: (url: string) => void;
   onUploaded?: (result: UploadedImageMeta) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  onDeleted?: (deletedUrl: string) => void | Promise<void>;
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -65,11 +67,38 @@ export function CloudinaryUploadField({
   onChange,
   onUploaded,
   onUploadingChange,
+  onDeleted,
 }: CloudinaryUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+
+  const deleteMutation = useMutation({
+    mutationFn: async (targetUrl: string) => {
+      if (targetUrl.includes("res.cloudinary.com")) {
+        return deleteMediaFn({ url: targetUrl });
+      }
+      return { deleted: false, publicId: null, reason: "Local URL cleared" };
+    },
+    onSuccess: async (res, targetUrl) => {
+      setErrorMsg(null);
+      onChange("");
+      await onDeleted?.(targetUrl);
+      setStatusNote(
+        res.deleted
+          ? "Deleted from Cloudinary CDN ✓"
+          : res.reason
+            ? `Cleared (${res.reason})`
+            : "Image removed"
+      );
+    },
+    onError: (err) => {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not delete image from Cloudinary."
+      );
+    },
+  });
 
   const { data: mediaConfig } = useQuery({
     queryKey: cmsQueryKeys.mediaStatus,
@@ -245,11 +274,13 @@ export function CloudinaryUploadField({
             {uploadMutation.isPending
               ? "Uploading to CDN..."
               : multiple
-                ? "+ Upload Stills to Cloudinary CDN"
+                ? "+ Upload Stills to Cloudinary CDN (select 1 or more)"
                 : "Drop image or click to upload"}
           </p>
           <p className="text-[10px] text-[var(--asa-gray)]">
-            PNG, JPG, WebP, SVG · Max 8MB
+            {multiple
+              ? "Select multiple files at once or add slots below · PNG, JPG, WebP, SVG · Max 8MB each"
+              : "PNG, JPG, WebP, SVG · Max 8MB"}
           </p>
         </div>
 
@@ -275,18 +306,38 @@ export function CloudinaryUploadField({
           {statusNote}
         </p>
       )}
-      {!multiple && value.includes("res.cloudinary.com") && (
-        <p className="truncate font-mono text-[10px] text-[var(--asa-gray)]">
-          Cloud link:{" "}
-          <a
-            href={value}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-[var(--asa-white)]"
+      {!multiple && value.trim() && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {value.includes("res.cloudinary.com") ? (
+            <p className="min-w-0 flex-1 truncate font-mono text-[10px] text-[var(--asa-gray)]">
+              Cloud link:{" "}
+              <a
+                href={value}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[var(--asa-white)]"
+              >
+                {value}
+              </a>
+            </p>
+          ) : (
+            <span className="text-[10px] uppercase text-[var(--asa-gray)]">
+              Local / External asset
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={deleteMutation.isPending}
+            onClick={() => deleteMutation.mutate(value)}
+            className="border border-destructive/70 px-2.5 py-1 text-[10px] font-bold uppercase text-destructive hover:bg-destructive hover:text-[var(--asa-white)] disabled:opacity-50"
           >
-            {value}
-          </a>
-        </p>
+            {deleteMutation.isPending
+              ? "Deleting..."
+              : value.includes("res.cloudinary.com")
+                ? "Delete from Cloud"
+                : "Clear"}
+          </button>
+        </div>
       )}
       {errorMsg && <p className="text-xs text-destructive">{errorMsg}</p>}
 

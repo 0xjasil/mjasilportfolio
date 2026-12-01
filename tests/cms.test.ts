@@ -20,6 +20,9 @@ import {
 } from "@backend/src/schemas/cms-types";
 import {
   createCloudinaryUploadSignature,
+  deleteMediaAsset,
+  deleteUnusedCloudinaryUrls,
+  extractCloudinaryPublicId,
   getCloudinaryStatus,
   resolveCloudinaryFolder,
   toCloudinaryTransformedUrl,
@@ -266,5 +269,70 @@ describe("CMS store CRUD", () => {
     const adminSnap = await getAdminSnapshot();
     const found = adminSnap.inquiries.find((i) => i.id === created.id);
     expect(found?.status).toBe("reviewed");
+  });
+
+  it("extracts Cloudinary public IDs across transform variants and destroys unused assets", async () => {
+    expect(
+      extractCloudinaryPublicId(
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg"
+      )
+    ).toBe("mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl");
+
+    expect(
+      extractCloudinaryPublicId(
+        "https://res.cloudinary.com/smyenhjq/image/upload/w_600,c_limit/mjasil-portfolio/stills/screen-1.webp",
+        "smyenhjq"
+      )
+    ).toBe("mjasil-portfolio/stills/screen-1");
+
+    expect(
+      extractCloudinaryPublicId(
+        "https://res.cloudinary.com/othercloud/image/upload/v1/a.png",
+        "smyenhjq"
+      )
+    ).toBeNull();
+    expect(extractCloudinaryPublicId("/projects/lms.svg")).toBeNull();
+
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ result: "ok" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    try {
+      await runWithRuntimeEnv(
+        {
+          CLOUDINARY_CLOUD_NAME: "smyenhjq",
+          CLOUDINARY_API_KEY: "test-key",
+          CLOUDINARY_API_SECRET: "test-secret",
+        },
+        async () => {
+          const single = await deleteMediaAsset(
+            "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/stills/old.png"
+          );
+          expect(single.deleted).toBe(true);
+          expect(single.publicId).toBe("mjasil-portfolio/stills/old");
+
+          // Only deletes URLs whose public_id is no longer active anywhere else in CMS
+          const cleaned = await deleteUnusedCloudinaryUrls(
+            [
+              "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1/mjasil-portfolio/stills/keep.png",
+              "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v2/mjasil-portfolio/stills/remove.png",
+            ],
+            new Set([
+              "https://res.cloudinary.com/smyenhjq/image/upload/v1/mjasil-portfolio/stills/keep.png",
+            ])
+          );
+          expect(cleaned).toHaveLength(1);
+          expect(cleaned[0]?.publicId).toBe("mjasil-portfolio/stills/remove");
+        }
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
   });
 });

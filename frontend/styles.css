@@ -1128,6 +1128,7 @@ html.asa-loader-nav-in .asa-nav-links > a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
   display: block;
 }
 
@@ -1161,27 +1162,55 @@ html.asa-loader-nav-in .asa-nav-links > a {
   left: 0;
   right: 0;
   top: 50%;
-  height: 56vh;
+  height: min(64vh, 620px);
   transform: translateY(-50%);
-  overflow: hidden;
-  cursor: grab;
+  padding: 0 var(--m);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding: var(--m);
 }
 
-.case-carousel-slide.dragging {
-  cursor: grabbing;
+.case-carousel-slide::-webkit-scrollbar {
+  display: none;
 }
 
 .case-carousel-slide .track {
   display: flex;
-  gap: var(--m);
+  align-items: center;
+  gap: var(--space-7);
   height: 100%;
-  will-change: transform;
+  width: max-content;
+  min-width: 100%;
 }
 
-.case-carousel-slide img {
+.case-carousel-slide .track.is-compact {
+  justify-content: center;
+}
+
+.case-carousel-card {
   flex: 0 0 auto;
   height: 100%;
+  max-width: min(82vw, 960px);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 12, 12, 0.88);
+  cursor: zoom-in;
+  scroll-snap-align: center;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.case-carousel-card:hover {
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.case-carousel-card img {
+  height: 100%;
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
@@ -1199,14 +1228,52 @@ html.asa-loader-nav-in .asa-nav-links > a {
   opacity: 1;
 }
 
+.case-still-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  background: rgba(5, 5, 5, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px var(--m) 128px;
+  cursor: zoom-out;
+}
+
+.case-still-lightbox img {
+  max-width: min(92vw, 1280px);
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #0a0a0a;
+  cursor: default;
+}
+
+.case-still-close {
+  position: fixed;
+  top: var(--m);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  background: rgba(10, 10, 10, 0.88);
+}
+
 .case-stills {
   position: fixed;
   left: 0;
   right: 0;
   top: 50%;
-  z-index: 4;
-  height: 120px;
-  margin-top: -60px;
+  z-index: 12;
+  height: 164px;
+  margin-top: -82px;
+  padding: 14px var(--m);
+  background: rgba(8, 8, 8, 0.78);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   overflow: hidden;
   clip-path: inset(100% 0 0);
   pointer-events: none;
@@ -1220,17 +1287,39 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .case-stills .track {
   display: flex;
+  align-items: center;
+  gap: 12px;
   height: 100%;
   will-change: transform;
 }
 
-.case-stills img {
+.case-stills .track.is-static {
+  justify-content: center;
+}
+
+.case-still-thumb {
   flex: 0 0 auto;
   height: 100%;
-  width: 179px;
-  object-fit: cover;
-  display: block;
+  width: 220px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #0a0a0a;
+  overflow: hidden;
   cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.case-still-thumb:hover,
+.case-still-thumb.is-active {
+  border-color: var(--asa-white);
+}
+
+.case-still-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
 }
 
 .case-shade {
@@ -1287,16 +1376,28 @@ html.asa-loader-nav-in .asa-nav-links > a {
   color: var(--asa-gray);
 }
 
-.case-controls {
+.case-hud {
+  pointer-events: none;
   position: fixed;
   left: var(--m);
-  bottom: 48px;
+  right: var(--m);
+  bottom: calc(var(--m) + 24px);
   z-index: 15;
   display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.case-controls {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
+  gap: 12px var(--space-7);
   font-size: var(--text-xs);
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.24px;
   text-transform: uppercase;
   transition: opacity var(--duration-sweep) ease;
@@ -1307,7 +1408,11 @@ html.asa-loader-nav-in .asa-nav-links > a {
 }
 
 .case-controls .next {
-  margin-left: var(--space-8);
+  margin-left: 0;
+}
+
+.case-controls .next:not(:first-child) {
+  margin-left: var(--space-4);
 }
 
 .case-controls .next b {
@@ -1316,18 +1421,19 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .case-info {
   pointer-events: none;
-  position: fixed;
-  right: var(--m);
-  bottom: 48px;
-  z-index: 15;
+  margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-8);
+  justify-content: flex-end;
+  gap: 12px var(--space-7);
+  max-width: 100%;
   transition: bottom var(--duration-panel) var(--ease-in-out);
 }
 
 .case-col {
   overflow: hidden;
+  max-width: min(100%, calc(100vw - 2 * var(--m)));
   transition: width var(--duration-panel) var(--ease-in-out);
 }
 
@@ -1338,7 +1444,7 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .case-col > .tag {
   cursor: pointer;
-  display: block;
+  display: inline-block;
   white-space: nowrap;
   color: var(--asa-white);
 }
@@ -1365,8 +1471,13 @@ html.asa-loader-nav-in .asa-nav-links > a {
 
 .case-col-body > div > div {
   width: var(--w);
-  padding-top: var(--space-6);
-  max-height: 65vh;
+  max-width: calc(100vw - 2 * var(--m));
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 8, 8, 0.82);
+  backdrop-filter: blur(10px);
+  max-height: 56vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -1379,15 +1490,15 @@ html.asa-loader-nav-in .asa-nav-links > a {
 .case-relevance p {
   font-weight: 700;
   font-size: var(--text-sm);
-  line-height: 17px;
+  line-height: 19px;
   letter-spacing: -0.28px;
 }
 
 .case-credits,
 .case-services {
   font-size: var(--text-xs);
-  line-height: 14px;
-  letter-spacing: -0.24px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
   text-transform: uppercase;
 }
 
@@ -1396,9 +1507,16 @@ html.asa-loader-nav-in .asa-nav-links > a {
   font-weight: 700;
 }
 
+.case-credits .rv-line + .rv-line,
+.case-services .rv-line + .rv-line {
+  margin-top: 6px;
+}
+
 .case-credits p + p,
 .case-services p + p {
-  margin-top: var(--space-6);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .case-progress {
@@ -1421,13 +1539,18 @@ html.asa-loader-nav-in .asa-nav-links > a {
 }
 
 @media (max-width: 900px) {
+  .case-hud {
+    bottom: 44px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+  }
   .case-info {
-    left: var(--m);
-    right: var(--m);
+    margin-left: 0;
+    width: 100%;
     flex-direction: column;
     align-items: flex-end;
-    gap: var(--space-7);
-    bottom: 96px;
+    gap: 10px;
     max-height: 55vh;
     overflow: auto;
   }
@@ -1449,16 +1572,11 @@ html.asa-loader-nav-in .asa-nav-links > a {
     text-align: right;
   }
   .case-controls {
-    bottom: 40px;
-    right: var(--m);
-    display: grid;
-    grid-template-columns: repeat(3, auto) 1fr;
-    justify-content: start;
-    gap: var(--space-7) var(--space-8);
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px var(--space-7);
   }
   .case-controls .next {
-    grid-area: 1 / 1 / auto / -1;
-    justify-self: start;
     margin-left: 0;
   }
   .case-controls .next .nc {

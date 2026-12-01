@@ -346,6 +346,13 @@ export const resetCmsSeedFn = () =>
 // CLOUDINARY MEDIA REQUESTS
 // ---------------------------------------------------------------------------
 
+export interface MediaDeleteResult {
+  deleted: boolean;
+  publicId: string | null;
+  result?: string;
+  reason?: string;
+}
+
 export const getMediaConfigFn = () =>
   apiRequest<MediaStatus>("/admin/media/config");
 
@@ -353,6 +360,12 @@ export const signMediaUploadFn = ({ folder }: { folder?: string }) =>
   apiRequest<MediaUploadSignature>("/admin/media/sign", {
     method: "POST",
     body: { folder },
+  });
+
+export const deleteMediaFn = ({ url }: { url: string }) =>
+  apiRequest<MediaDeleteResult>("/admin/media/delete", {
+    method: "POST",
+    body: { url },
   });
 
 export const getSystemStatusFn = () =>

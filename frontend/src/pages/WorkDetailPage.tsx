@@ -53,7 +53,15 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
   const progressRef = useRef<HTMLDivElement>(null);
   const stillsTrackRef = useRef<HTMLDivElement>(null);
 
-  const stills = proj?.details.stills || [];
+  const stills = useMemo(() => {
+    const direct = (proj?.details.stills ?? []).map((s) => s.trim()).filter(Boolean);
+    if (direct.length > 0) return direct;
+    return (
+      proj?.details.slides
+        .filter((s) => s.type === "stills")
+        .flatMap((s) => (s.images ?? []).map((img) => img.src).filter(Boolean)) ?? []
+    );
+  }, [proj]);
   const hasStills = stills.length > 0;
 
   const projSlug = proj?.slug;
@@ -135,7 +143,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
   }, [playing, duration]);
 
   useEffect(() => {
-    if (openPanel !== "stills" || !hasStills) return;
+    if (openPanel !== "stills" || stills.length < 2) return;
     let offset = 0;
     let last = performance.now();
     let rafId = 0;
@@ -145,7 +153,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (track && track.firstElementChild) {
-        const slot = track.firstElementChild.getBoundingClientRect().width;
+        const slot = track.firstElementChild.getBoundingClientRect().width + 12;
         const loop = slot * stills.length;
         if (loop > 0) {
           offset = (offset + (slot / 4) * dt) % loop;
@@ -156,7 +164,16 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
     };
     rafId = requestAnimationFrame(drift);
     return () => cancelAnimationFrame(rafId);
-  }, [openPanel, hasStills, stills.length]);
+  }, [openPanel, stills.length]);
+
+  useEffect(() => {
+    if (!activeStillOverlay) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveStillOverlay(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeStillOverlay]);
 
   const togglePanel = useCallback(
     (panel: OpenPanel) => {
@@ -216,11 +233,16 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
   }
 
   const colWidth = (cols: number) => {
-    if (typeof window === "undefined") return cols === 6 ? "482px" : "150px";
+    const minPx = cols >= 5 ? 360 : cols >= 3 ? 250 : 210;
+    const maxPx = cols >= 5 ? 540 : cols >= 3 ? 340 : 260;
+    if (typeof window === "undefined") {
+      return `${cols >= 5 ? 482 : cols >= 3 ? 280 : 240}px`;
+    }
     const m = 24;
     const g = 24;
     const cw = (window.innerWidth - 2 * m - 11 * g) / 12;
-    return `${Math.round(cols * cw + (cols - 1) * g)}px`;
+    const computed = Math.round(cols * cw + (cols - 1) * g);
+    return `${Math.max(minPx, Math.min(maxPx, computed))}px`;
   };
 
   const progressPct = Math.min(100, Math.max(0, (elapsed / duration) * 100));
@@ -241,15 +263,6 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
                 onReadyPlayer={(iframe) => {
                   playerIframeRef.current = iframe;
                 }}
-              />
-            )}
-            {activeStillOverlay && (
-              <LazyImage
-                className="still on"
-                src={activeStillOverlay}
-                alt=""
-                widthHint={1920}
-                priority
               />
             )}
           </div>
@@ -273,9 +286,19 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
             )}
             {sl.type === "stills" && sl.images && (
               <div className="case-carousel-slide">
-                <div className="track">
+                <div
+                  className={`track ${sl.images.length <= 2 ? "is-compact" : ""}`}
+                >
                   {sl.images.map((im, ii) => (
-                    <LazyImage key={ii} src={im.src} alt={im.alt} widthHint={1280} />
+                    <button
+                      key={ii}
+                      type="button"
+                      className="case-carousel-card"
+                      onClick={() => setActiveStillOverlay(im.src)}
+                      title="Inspect still"
+                    >
+                      <LazyImage src={im.src} alt={im.alt} widthHint={1280} />
+                    </button>
                   ))}
                 </div>
               </div>
@@ -302,85 +325,127 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
         </div>
       )}
 
-      <div className="case-controls">
-        {proj.vimeo && (
-          <>
-            <button
-              className="btn-bracket"
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-            >
-              <span>{playing ? "Pause" : "Play"}</span>
-            </button>
-
-            <span className="time" aria-label="Elapsed time">
-              {fmtTime(elapsed)}
-            </span>
-
-            <button
-              className="btn-bracket"
-              type="button"
-              onClick={() => setMuted((m) => !m)}
-            >
-              <span>{muted ? "Unmute" : "Mute"}</span>
-            </button>
-          </>
-        )}
-
-        <Link
-          className="btn-bracket next"
-          to="/work/$slug"
-          params={{ slug: nextProj.slug }}
+      {activeStillOverlay && (
+        <div
+          className="case-still-lightbox"
+          role="dialog"
+          aria-label="Still preview"
+          onClick={() => setActiveStillOverlay(null)}
         >
-          <span>
-            Next project
-            <span className="nc">
-              {" "}
-              | <b>{nextProj.client}</b>
-            </span>
-          </span>
-        </Link>
-      </div>
+          <button
+            type="button"
+            className="btn-bracket case-still-close"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveStillOverlay(null);
+            }}
+          >
+            <span>Close Still [Esc]</span>
+          </button>
+          <LazyImage
+            src={activeStillOverlay}
+            alt={`${proj.client} still preview`}
+            widthHint={1920}
+            priority
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       {hasStills && (
         <div
           className={`case-stills ${openPanel === "stills" ? "on" : ""}`}
-          onMouseLeave={() => setActiveStillOverlay(null)}
         >
-          <div ref={stillsTrackRef} className="track">
-            {[...stills, ...stills, ...stills].map((src, idx) => (
-              <LazyImage
-                key={idx}
-                src={src}
-                alt={`Still ${idx + 1}`}
-                widthHint={480}
-                onMouseEnter={() => setActiveStillOverlay(src)}
-              />
-            ))}
+          <div
+            ref={stillsTrackRef}
+            className={`track ${stills.length < 2 ? "is-static" : ""}`}
+          >
+            {(stills.length >= 2 ? [...stills, ...stills, ...stills] : stills).map(
+              (src, idx) => (
+                <button
+                  key={`${idx}-${src}`}
+                  type="button"
+                  className={`case-still-thumb ${
+                    activeStillOverlay === src ? "is-active" : ""
+                  }`}
+                  onClick={() =>
+                    setActiveStillOverlay((cur) => (cur === src ? null : src))
+                  }
+                  title="Preview still"
+                >
+                  <LazyImage
+                    src={src}
+                    alt={`Still ${(idx % stills.length) + 1}`}
+                    widthHint={480}
+                  />
+                </button>
+              )
+            )}
           </div>
         </div>
       )}
 
-      <div className="case-info">
-        {hasStills && (
-          <section className={`case-col ${openPanel === "stills" ? "open" : ""}`}>
-            <TagPill
-              label="Stills"
-              asButton
-              revealed={tagsRevealed}
-              expanded={openPanel === "stills"}
-              onClick={() => togglePanel("stills")}
-            />
-          </section>
-        )}
+      <div className="case-hud">
+        <div className="case-controls">
+          {proj.vimeo && (
+            <>
+              <button
+                className="btn-bracket"
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+              >
+                <span>{playing ? "Pause" : "Play"}</span>
+              </button>
 
-        <section
-          className={`case-col case-relevance ${openPanel === "relevance" ? "open" : ""}`}
-          style={{
-            "--w": colWidth(6),
-            width: openPanel === "relevance" ? colWidth(6) : "auto",
-          } as React.CSSProperties}
-        >
+              <span className="time" aria-label="Elapsed time">
+                {fmtTime(elapsed)}
+              </span>
+
+              <button
+                className="btn-bracket"
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+              >
+                <span>{muted ? "Unmute" : "Mute"}</span>
+              </button>
+            </>
+          )}
+
+          <Link
+            className="btn-bracket next"
+            to="/work/$slug"
+            params={{ slug: nextProj.slug }}
+          >
+            <span>
+              Next project
+              <span className="nc">
+                {" "}
+                | <b>{nextProj.client}</b>
+              </span>
+            </span>
+          </Link>
+        </div>
+
+        <div className="case-info">
+          {hasStills && (
+            <section className={`case-col ${openPanel === "stills" ? "open" : ""}`}>
+              <TagPill
+                label={`Stills (${stills.length})`}
+                asButton
+                revealed={tagsRevealed}
+                expanded={openPanel === "stills"}
+                onClick={() => togglePanel("stills")}
+              />
+            </section>
+          )}
+
+          <section
+            className={`case-col case-relevance ${openPanel === "relevance" ? "open" : ""}`}
+            style={{
+              "--w": colWidth(5),
+              width: openPanel === "relevance" ? colWidth(5) : "auto",
+            } as React.CSSProperties}
+          >
           <TagPill
             label="Overview"
             asButton
@@ -415,8 +480,8 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
         <section
           className={`case-col case-services ${openPanel === "services" ? "open" : ""}`}
           style={{
-            "--w": colWidth(2),
-            width: openPanel === "services" ? colWidth(2) : "auto",
+            "--w": colWidth(3),
+            width: openPanel === "services" ? colWidth(3) : "auto",
           } as React.CSSProperties}
         >
           <TagPill
@@ -455,8 +520,8 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
         <section
           className={`case-col case-credits ${openPanel === "credits" ? "open" : ""}`}
           style={{
-            "--w": colWidth(2),
-            width: openPanel === "credits" ? colWidth(2) : "auto",
+            "--w": colWidth(3),
+            width: openPanel === "credits" ? colWidth(3) : "auto",
           } as React.CSSProperties}
         >
           <TagPill
@@ -491,6 +556,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
             </div>
           </div>
         </section>
+        </div>
       </div>
 
       <div

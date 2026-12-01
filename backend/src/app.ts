@@ -17,9 +17,12 @@ import {
 } from "./schemas/cms-types.js";
 import {
   createCloudinaryUploadSignature,
+  deleteMediaAsset,
+  deleteUnusedCloudinaryUrls,
   getCloudinaryStatus,
   uploadMediaAsset,
 } from "./services/cloudinary.server.js";
+import type { CmsProject } from "./schemas/cms-types.js";
 import {
   createInquiry,
   deleteInquiry,
@@ -47,6 +50,40 @@ class HttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+function collectProjectImageUrls(project: CmsProject | undefined): string[] {
+  if (!project) return [];
+  const urls: string[] = [];
+  if (project.image) urls.push(project.image);
+  if (project.thumb) urls.push(project.thumb);
+  for (const still of project.details.stills ?? []) {
+    if (still) urls.push(still);
+  }
+  for (const slide of project.details.slides ?? []) {
+    for (const img of slide.images ?? []) {
+      if (img.src) urls.push(img.src);
+    }
+  }
+  return urls;
+}
+
+function collectActiveCmsUrls(
+  snapshot: Awaited<ReturnType<typeof getAdminSnapshot>>
+): Set<string> {
+  const urls = new Set<string>();
+  for (const p of snapshot.projects) {
+    for (const u of collectProjectImageUrls(p)) {
+      urls.add(u);
+    }
+  }
+  for (const card of snapshot.loreCards) {
+    if (card.src) urls.add(card.src);
+  }
+  if (snapshot.siteContent.home.logo) {
+    urls.add(snapshot.siteContent.home.logo);
+  }
+  return urls;
 }
 
 async function applyCorsHeaders(
@@ -223,7 +260,17 @@ export async function handleRequest(
     if (method === "POST" && pathname === "/api/admin/projects") {
       await requireAdmin(req);
       const data = cmsProjectSchema.parse(await readJsonBody(req));
-      sendJson(res, 200, await upsertProject(data));
+      const before = await getAdminSnapshot();
+      const prevProject = before.projects.find((p) => p.id === data.id);
+      const saved = await upsertProject(data);
+      if (prevProject) {
+        const after = await getAdminSnapshot();
+        await deleteUnusedCloudinaryUrls(
+          collectProjectImageUrls(prevProject),
+          collectActiveCmsUrls(after)
+        );
+      }
+      sendJson(res, 200, saved);
       return;
     }
 
@@ -256,15 +303,29 @@ export async function handleRequest(
     if (method === "DELETE" && pathname.startsWith("/api/admin/projects/")) {
       await requireAdmin(req);
       const id = decodeURIComponent(pathname.slice("/api/admin/projects/".length));
+      const before = await getAdminSnapshot();
+      const target = before.projects.find((p) => p.id === id);
       await deleteProject(id);
-      sendJson(res, 200, { ok: true });
+      const after = await getAdminSnapshot();
+      const deletedAssets = await deleteUnusedCloudinaryUrls(
+        collectProjectImageUrls(target),
+        collectActiveCmsUrls(after)
+      );
+      sendJson(res, 200, { ok: true, deletedAssets });
       return;
     }
 
     if (method === "POST" && pathname === "/api/admin/lore") {
       await requireAdmin(req);
       const data = cmsLoreCardSchema.parse(await readJsonBody(req));
-      sendJson(res, 200, await upsertLoreCard(data));
+      const before = await getAdminSnapshot();
+      const prevCard = before.loreCards.find((c) => c.id === data.id);
+      const saved = await upsertLoreCard(data);
+      if (prevCard && prevCard.src !== saved.src) {
+        const after = await getAdminSnapshot();
+        await deleteUnusedCloudinaryUrls([prevCard.src], collectActiveCmsUrls(after));
+      }
+      sendJson(res, 200, saved);
       return;
     }
 
@@ -281,8 +342,14 @@ export async function handleRequest(
     if (method === "DELETE" && pathname.startsWith("/api/admin/lore/")) {
       await requireAdmin(req);
       const id = decodeURIComponent(pathname.slice("/api/admin/lore/".length));
+      const before = await getAdminSnapshot();
+      const target = before.loreCards.find((c) => c.id === id);
       await deleteLoreCard(id);
-      sendJson(res, 200, { ok: true });
+      const after = await getAdminSnapshot();
+      const deletedAssets = target
+        ? await deleteUnusedCloudinaryUrls([target.src], collectActiveCmsUrls(after))
+        : [];
+      sendJson(res, 200, { ok: true, deletedAssets });
       return;
     }
 
@@ -337,6 +404,15 @@ export async function handleRequest(
       await requireAdmin(req);
       const data = cloudinaryUploadSchema.parse(await readJsonBody(req));
       sendJson(res, 200, await uploadMediaAsset(data));
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/admin/media/delete") {
+      await requireAdmin(req);
+      const { url } = z
+        .object({ url: z.string().trim().min(1) })
+        .parse(await readJsonBody(req));
+      sendJson(res, 200, await deleteMediaAsset(url));
       return;
     }
 
