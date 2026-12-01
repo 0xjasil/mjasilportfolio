@@ -113,12 +113,19 @@ function readRuntimeEnv(): string {
   return (process.env["BACKEND_API_URL"] ?? "").trim();
 }
 
-/** Resolves backend origin for SSR and browser requests across dev and Vercel production. */
+/**
+ * Browser uses same-origin `/api` (proxied by Vite in dev and `frontend/server.ts` in prod)
+ * so auth session cookies are strictly first-party and never trigger cross-site 406/CORS issues.
+ * SSR loaders call the backend directly.
+ */
 function apiUrl(path: string): string {
   const configured = stripTrailingSlash(readBuildEnv() || readRuntimeEnv());
-  if (configured) return `${configured}${API_PATH}${path}`;
-  if (import.meta.env.PROD) return `${PROD_SERVER_ORIGIN}${API_PATH}${path}`;
-  if (import.meta.env.SSR) return `${DEV_SERVER_ORIGIN}${API_PATH}${path}`;
+  if (import.meta.env.SSR) {
+    if (configured) return `${configured}${API_PATH}${path}`;
+    return `${import.meta.env.PROD ? PROD_SERVER_ORIGIN : DEV_SERVER_ORIGIN}${API_PATH}${path}`;
+  }
+  const browserOverride = stripTrailingSlash(readBuildEnv());
+  if (browserOverride) return `${browserOverride}${API_PATH}${path}`;
   return `${API_PATH}${path}`;
 }
 
