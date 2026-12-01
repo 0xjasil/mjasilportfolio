@@ -4,8 +4,7 @@ Personal software developer portfolio built with TanStack Start, React 19, TypeS
 
 ## Folder Architecture
 
-- `frontend/` — Public portfolio UI (`components/`, `data/`, `lib/`, `pages/`)
-- `admin/` — Protected CMS studio & media uploader (`components/`, `pages/`)
+- `frontend/` — Unified UI folder: public portfolio (`components/`, `data/`, `lib/`, `pages/`) and protected CMS admin (`admin/components/`, `admin/pages/`)
 - `backend/` — Server env loader & error handlers (`config/`), Zod schemas (`schemas/`), Cloudinary CDN service (`services/`), CMS store (`store/`), and server API functions (`api/`)
 - `src/` — TanStack Router & Vite runtime entrypoints (`routes/`, `router.tsx`, `server.ts`, `start.ts`, `styles.css`)
 - `public/` — Static assets & `robots.txt`

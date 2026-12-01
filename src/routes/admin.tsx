@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { AdminShell } from "@admin/components/AdminShell";
+import { AdminShell } from "@frontend/admin/components/AdminShell";
 import { getAdminSessionFn } from "@backend/api/cms-server-fns";
 import { buildPageHead } from "@frontend/lib/seo";
 

@@ -14,7 +14,6 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@frontend": path.resolve(__dirname, "./frontend"),
-      "@admin": path.resolve(__dirname, "./admin"),
       "@backend": path.resolve(__dirname, "./backend"),
     },
   },

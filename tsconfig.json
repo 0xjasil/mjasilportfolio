@@ -4,8 +4,6 @@
     "src/**/*.tsx",
     "frontend/**/*.ts",
     "frontend/**/*.tsx",
-    "admin/**/*.ts",
-    "admin/**/*.tsx",
     "backend/**/*.ts",
     "backend/**/*.tsx",
     "tests/**/*.ts",
@@ -40,7 +38,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@frontend/*": ["./frontend/*"],
-      "@admin/*": ["./admin/*"],
       "@backend/*": ["./backend/*"]
     }
   }

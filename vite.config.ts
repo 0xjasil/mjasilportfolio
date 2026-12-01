@@ -18,7 +18,6 @@ export default defineConfig(({ command }) => ({
     alias: {
       "@": path.resolve(process.cwd(), "src"),
       "@frontend": path.resolve(process.cwd(), "frontend"),
-      "@admin": path.resolve(process.cwd(), "admin"),
       "@backend": path.resolve(process.cwd(), "backend"),
     },
     dedupe: [

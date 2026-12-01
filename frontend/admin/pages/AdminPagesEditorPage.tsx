@@ -4,7 +4,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CloudinaryUploadField } from "@admin/components/CloudinaryUploadField";
+import { CloudinaryUploadField } from "@frontend/admin/components/CloudinaryUploadField";
 import {
   cmsQueryKeys,
   getAdminCmsFn,
