@@ -1,24 +1,25 @@
-# Asapiece Editorial Blueprint
+# Mohamed Jasil — Portfolio
 
-build exact clone based on design.md aand skill.md
+Personal software developer portfolio built with TanStack Start, React 19, TypeScript, Tailwind CSS, and an integrated CMS workspace.
 
-This project was built with [Lovable](https://lovable.dev).
+## Architecture (`src/`)
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e7637dad-45a2-4595-a8f7-af58306a242a).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- `src/frontend/` — Public portfolio UI (`components/`, `data/`, `hooks/`, `pages/`)
+- `src/admin/` — Protected CMS workspace (`components/`, `pages/`)
+- `src/backend/` — Validation schemas (`schemas/`), data store (`store/`), server API endpoints (`api/`), and SSR error config (`config/`)
+- `src/routes/` — Thin URL route table connecting TanStack Router paths to `frontend/`, `admin/`, and `backend/`
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+```sh
+pnpm install
+pnpm run dev
+```
+
+## Build & Verify
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npx tsc --noEmit
+npx vitest run
+pnpm run build
 ```
