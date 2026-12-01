@@ -11,6 +11,11 @@ export function runWithRuntimeEnv<T>(env: unknown, fn: () => T): T {
   return fn();
 }
 
+function isCompiledDistRun(): boolean {
+  const entry = process.argv[1] ?? "";
+  return /[\\/]dist[\\/]server\.js$/i.test(entry);
+}
+
 function getEnvOrder(isProd: boolean): string[] {
   return isProd
     ? [".env", ".env.local", ".env.production", ".env.production.local"]
@@ -37,15 +42,13 @@ function parseEnvContent(text: string): Record<string, string> {
   return parsed;
 }
 
-function isProductionRuntime(): boolean {
-  if (typeof process !== "undefined" && process.env["NODE_ENV"] === "production") {
-    return true;
-  }
-  try {
-    return Boolean(import.meta.env?.PROD);
-  } catch {
-    return false;
-  }
+function isProductionFlagSet(): boolean {
+  return (
+    process.env["NODE_ENV"] === "production" ||
+    process.env["VERCEL"] === "1" ||
+    process.env["VERCEL_ENV"] === "production" ||
+    isCompiledDistRun()
+  );
 }
 
 async function readLocalEnvFiles(): Promise<Record<string, string>> {
@@ -53,15 +56,22 @@ async function readLocalEnvFiles(): Promise<Record<string, string>> {
   try {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const cwd = typeof process !== "undefined" ? process.cwd() : "";
-    if (!cwd) return merged;
+    const cwd = process.cwd();
+    const dirs = [cwd];
+    // Support running tests or commands from workspace root while env files live in backend/
+    if (!cwd.endsWith(`${path.sep}backend`) && !cwd.endsWith("/backend")) {
+      dirs.unshift(path.join(cwd, "backend"));
+    }
 
-    for (const file of getEnvOrder(isProductionRuntime())) {
-      try {
-        const text = await fs.readFile(path.join(cwd, file), "utf8");
-        Object.assign(merged, parseEnvContent(text));
-      } catch {
-        // Optional env file not present
+    const order = getEnvOrder(isProductionFlagSet());
+    for (const dir of dirs) {
+      for (const file of order) {
+        try {
+          const text = await fs.readFile(path.join(dir, file), "utf8");
+          Object.assign(merged, parseEnvContent(text));
+        } catch {
+          // Optional env file not present
+        }
       }
     }
   } catch {
@@ -71,7 +81,7 @@ async function readLocalEnvFiles(): Promise<Record<string, string>> {
 }
 
 export async function readServerEnv(key: string): Promise<string> {
-  if (typeof process !== "undefined" && key in process.env) {
+  if (key in process.env) {
     return (process.env[key] ?? "").trim();
   }
 
@@ -89,9 +99,9 @@ export async function isProductionMode(): Promise<boolean> {
   const nodeEnv = await readServerEnv("NODE_ENV");
   if (nodeEnv === "production") return true;
   if (nodeEnv === "test" || nodeEnv === "development") return false;
-  try {
-    return Boolean(import.meta.env?.PROD);
-  } catch {
-    return false;
-  }
+  return (
+    process.env["VERCEL"] === "1" ||
+    process.env["VERCEL_ENV"] === "production" ||
+    isCompiledDistRun()
+  );
 }

@@ -2,7 +2,7 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 import { buildPageHead } from "@frontend/lib/seo";
 import { WorkPage } from "@frontend/pages/WorkPage";
 

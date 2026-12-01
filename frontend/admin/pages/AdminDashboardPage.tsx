@@ -11,7 +11,7 @@ import {
   getMediaConfigFn,
   getSystemStatusFn,
   resetCmsSeedFn,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 
 export function AdminDashboardPage() {
   const queryClient = useQueryClient();

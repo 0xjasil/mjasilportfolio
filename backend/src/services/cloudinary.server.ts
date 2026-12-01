@@ -1,5 +1,5 @@
-import { readServerEnv } from "../config/env.server";
-import { cloudinaryUploadSchema, type CloudinaryUploadInput } from "../schemas/cms-types";
+import { readServerEnv } from "../config/env.server.js";
+import { cloudinaryUploadSchema, type CloudinaryUploadInput } from "../schemas/cms-types.js";
 
 export interface CloudinaryStatus {
   configured: boolean;
@@ -71,7 +71,6 @@ export function toCloudinaryTransformedUrl(url: string, width?: number): string 
   }
   const [prefix, suffix] = url.split("/image/upload/");
   if (!prefix || !suffix) return url;
-  // Avoid double-injecting if transformations already present
   if (/^(?:[a-z]+_[^/]+,)*f_auto/.test(suffix)) {
     return url;
   }

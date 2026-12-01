@@ -8,7 +8,7 @@ import {
   adminLogoutFn,
   cmsQueryKeys,
   type AdminAuthMode,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 
 interface AdminShellProps {
   adminSession: {

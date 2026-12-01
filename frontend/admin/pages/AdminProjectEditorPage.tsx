@@ -10,8 +10,8 @@ import {
   cmsQueryKeys,
   getAdminCmsFn,
   saveProjectFn,
-} from "@backend/api/cms-server-fns";
-import { parseVimeoId, type CmsProject } from "@backend/schemas/cms-types";
+} from "@frontend/lib/cms-api";
+import { parseVimeoId, type CmsProject } from "@backend/src/schemas/cms-types";
 import { LazyImage } from "@frontend/components/Motion";
 
 function slugify(value: string): string {

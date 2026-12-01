@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AdminShell } from "@frontend/admin/components/AdminShell";
-import { getAdminSessionFn } from "@backend/api/cms-server-fns";
+import { getAdminSessionFn } from "@frontend/lib/cms-api";
 import { buildPageHead } from "@frontend/lib/seo";
 
 export const Route = createFileRoute("/admin")({

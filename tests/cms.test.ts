@@ -10,23 +10,23 @@ import {
   toggleProjectFlag,
   updateInquiryStatus,
   upsertProject,
-} from "@backend/store/cms-store.server";
+} from "@backend/src/store/cms-store.server";
 import {
   cloudinaryUploadSchema,
   inquiryInputSchema,
   parseVimeoId,
-} from "@backend/schemas/cms-types";
+} from "@backend/src/schemas/cms-types";
 import {
   getCloudinaryStatus,
   resolveCloudinaryFolder,
   toCloudinaryTransformedUrl,
   uploadMediaAsset,
-} from "@backend/services/cloudinary.server";
+} from "@backend/src/services/cloudinary.server";
 import {
   isProductionMode,
   readServerEnv,
   runWithRuntimeEnv,
-} from "@backend/config/env.server";
+} from "@backend/src/config/env.server";
 import { optimizeCdnImage } from "@frontend/lib/cdn";
 import { buildPageHead, buildPortfolioJsonLd } from "@frontend/lib/seo";
 

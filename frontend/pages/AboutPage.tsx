@@ -5,7 +5,7 @@ import { TagPill, TaglineWords } from "@frontend/components/Motion";
 import { PORTFOLIO_PROFILE } from "@frontend/data/portfolio-data";
 import {
   cmsQueryKeys,
-  getPortfolioBootstrapFn } from "@backend/api/cms-server-fns";
+  getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
 
 export function AboutPage() {
   const { data } = useSuspenseQuery({

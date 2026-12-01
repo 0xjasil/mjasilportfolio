@@ -6,7 +6,7 @@ import { PORTFOLIO_PROFILE } from "@frontend/data/portfolio-data";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-  submitInquiryFn } from "@backend/api/cms-server-fns";
+  submitInquiryFn } from "@frontend/lib/cms-api";
 
 export function ContactPage() {
   const { data } = useSuspenseQuery({

@@ -5,7 +5,7 @@ import { LazyImage, RevealWords, TagPill, VimeoBackdrop } from "@frontend/compon
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-  getProjectBySlugFn } from "@backend/api/cms-server-fns";
+  getProjectBySlugFn } from "@frontend/lib/cms-api";
 
 type CaseStudySearch = {
   preview?: number;

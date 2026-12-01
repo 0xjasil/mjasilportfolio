@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { LazyImage, VimeoBackdrop } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
-  getPortfolioBootstrapFn } from "@backend/api/cms-server-fns";
+  getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
 
 type WorkSearch = {
   cat?: "production" | "creative";

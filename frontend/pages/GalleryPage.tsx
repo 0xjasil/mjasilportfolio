@@ -5,7 +5,7 @@ import { LazyImage } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 
 const PATTERN: [number, number][] = [
   [1, 4],

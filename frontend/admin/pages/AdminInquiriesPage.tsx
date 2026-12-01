@@ -7,7 +7,7 @@ import {
   cmsQueryKeys,
   deleteInquiryFn,
   getAdminCmsFn,
-  updateInquiryStatusFn } from "@backend/api/cms-server-fns";
+  updateInquiryStatusFn } from "@frontend/lib/cms-api";
 
 export function AdminInquiriesPage() {
   const queryClient = useQueryClient();

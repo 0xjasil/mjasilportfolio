@@ -11,8 +11,8 @@ import {
   getAdminCmsFn,
   reorderLoreCardsFn,
   saveLoreCardFn,
-} from "@backend/api/cms-server-fns";
-import type { CmsLoreCard } from "@backend/schemas/cms-types";
+} from "@frontend/lib/cms-api";
+import type { CmsLoreCard } from "@backend/src/schemas/cms-types";
 import { LazyImage } from "@frontend/components/Motion";
 
 export function AdminGalleryPage() {

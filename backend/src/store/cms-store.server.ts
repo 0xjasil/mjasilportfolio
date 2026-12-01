@@ -1,11 +1,11 @@
-import { readServerEnv } from "../config/env.server";
+import { readServerEnv } from "../config/env.server.js";
 import {
   ASA_ABOUT_SECTIONS,
   ASA_CONTACT_DATA,
   ASA_HOME_CONTENT,
   ASA_LORE_CARDS,
   ASA_WORK,
-} from "@frontend/data/portfolio-data";
+} from "../data/seed-data.js";
 import {
   cmsDatabaseSchema,
   type CmsDatabase,
@@ -14,7 +14,7 @@ import {
   type CmsProject,
   type CmsSiteContent,
   type InquiryInput,
-} from "../schemas/cms-types";
+} from "../schemas/cms-types.js";
 
 const CMS_SEED_VERSION = "jasil-v2";
 
@@ -167,7 +167,6 @@ async function writeDiskDb(db: CmsDatabase): Promise<void> {
     );
     globalThis.__asaStorageMode = "filesystem";
   } catch {
-    // Edge runtimes (e.g. Cloudflare Workers) have no writable filesystem; keep in-memory store
     globalThis.__asaStorageMode = "memory";
   }
 }

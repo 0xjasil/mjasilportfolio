@@ -3,7 +3,7 @@ import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
   getProjectBySlugFn,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 import { buildPageHead } from "@frontend/lib/seo";
 import { WorkDetailPage } from "@frontend/pages/WorkDetailPage";
 

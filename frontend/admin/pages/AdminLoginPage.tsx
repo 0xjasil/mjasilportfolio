@@ -6,7 +6,7 @@ import {
   cmsQueryKeys,
   getAdminSessionFn,
   type AdminAuthMode,
-} from "@backend/api/cms-server-fns";
+} from "@frontend/lib/cms-api";
 
 export interface AdminLoginSessionInfo {
   authenticated: boolean;

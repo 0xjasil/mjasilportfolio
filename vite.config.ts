@@ -9,6 +9,14 @@ export default defineConfig(({ command }) => ({
   server: {
     host: "::",
     port: 8080,
+    // The standalone API lives in `backend/`. Proxying keeps `/api` same-origin in
+    // the browser, so the admin session cookie is sent without CORS exceptions.
+    proxy: {
+      "/api": {
+        target: process.env["BACKEND_API_URL"] || "http://127.0.0.1:3001",
+        changeOrigin: false,
+      },
+    },
   },
   css: {
     transformer: "lightningcss",
