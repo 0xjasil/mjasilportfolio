@@ -1,4 +1,4 @@
-import type { Pool } from "pg";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { readServerEnv } from "../config/env.server.js";
 import {
   ASA_ABOUT_SECTIONS,
@@ -7,6 +7,7 @@ import {
   ASA_LORE_CARDS,
   ASA_WORK,
 } from "../data/seed-data.js";
+import { getPrismaClient } from "../db/prisma.server.js";
 import {
   cmsDatabaseSchema,
   type CmsDatabase,
@@ -24,8 +25,6 @@ declare global {
   var __asaCmsSeedVersion: string | undefined;
   var __asaSessionSecret: string | undefined;
   var __asaStorageMode: "postgres" | "filesystem" | "memory" | undefined;
-  var __asaPgPool: Pool | undefined;
-  var __asaPgUrl: string | undefined;
 }
 
 export function createSeedDatabase(): CmsDatabase {
@@ -110,63 +109,178 @@ export function createSeedDatabase(): CmsDatabase {
   };
 }
 
-async function getPgPool(): Promise<Pool | null> {
-  const databaseUrl = await readServerEnv("DATABASE_URL");
-  if (!databaseUrl) return null;
+function toProjectJsonFields(p: CmsProject) {
+  return {
+    slug: p.slug,
+    client: p.client,
+    project: p.project,
+    extra: p.extra ?? null,
+    image: p.image,
+    thumb: p.thumb || p.image,
+    cat: p.cat,
+    highlight: p.highlight,
+    published: p.published,
+    sortOrder: p.sortOrder,
+    vimeo:
+      p.vimeo === null
+        ? Prisma.JsonNull
+        : (p.vimeo as unknown as Prisma.InputJsonValue),
+    details: p.details as unknown as Prisma.InputJsonValue,
+    updatedAt: p.updatedAt ? new Date(p.updatedAt) : new Date(),
+  };
+}
 
-  if (globalThis.__asaPgPool && globalThis.__asaPgUrl === databaseUrl) {
-    return globalThis.__asaPgPool;
+async function ensurePrismaSeeded(
+  prisma: PrismaClient,
+  forceReset = false
+): Promise<void> {
+  if (!forceReset) {
+    const [projectCount, siteRow] = await Promise.all([
+      prisma.project.count(),
+      prisma.siteContent.findUnique({ where: { id: "primary" } }),
+    ]);
+    if (projectCount > 0 && siteRow) {
+      return;
+    }
   }
 
-  const { Pool: PgPool } = await import("pg");
-  const isLocal =
-    databaseUrl.includes("localhost") ||
-    databaseUrl.includes("127.0.0.1") ||
-    databaseUrl.includes("sslmode=disable");
+  const seed = createSeedDatabase();
+  await prisma.$transaction(async (tx) => {
+    if (forceReset) {
+      await tx.project.deleteMany();
+      await tx.loreCard.deleteMany();
+      await tx.inquiry.deleteMany();
+      await tx.siteContent.deleteMany();
+    }
 
-  const pool = new PgPool({
-    connectionString: databaseUrl,
-    max: 5,
-    ssl: isLocal ? false : { rejectUnauthorized: false },
+    const existingProjects = await tx.project.count();
+    if (existingProjects === 0) {
+      await tx.project.createMany({
+        data: seed.projects.map((p) => ({
+          id: p.id,
+          ...toProjectJsonFields(p),
+        })),
+      });
+    }
+
+    const existingLore = await tx.loreCard.count();
+    if (existingLore === 0) {
+      await tx.loreCard.createMany({
+        data: seed.loreCards.map((c) => ({
+          id: c.id,
+          n: c.n,
+          title: c.title,
+          src: c.src,
+          w: c.w,
+          h: c.h,
+          published: c.published,
+          sortOrder: c.sortOrder,
+        })),
+      });
+    }
+
+    await tx.siteContent.upsert({
+      where: { id: "primary" },
+      create: {
+        id: "primary",
+        home: seed.siteContent.home as unknown as Prisma.InputJsonValue,
+        seo: seed.siteContent.seo as unknown as Prisma.InputJsonValue,
+        aboutSections: seed.siteContent
+          .aboutSections as unknown as Prisma.InputJsonValue,
+        contact: seed.siteContent.contact as unknown as Prisma.InputJsonValue,
+      },
+      update: forceReset
+        ? {
+            home: seed.siteContent.home as unknown as Prisma.InputJsonValue,
+            seo: seed.siteContent.seo as unknown as Prisma.InputJsonValue,
+            aboutSections: seed.siteContent
+              .aboutSections as unknown as Prisma.InputJsonValue,
+            contact: seed.siteContent.contact as unknown as Prisma.InputJsonValue,
+          }
+        : {},
+    });
   });
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS cms_state (
-      id TEXT PRIMARY KEY,
-      data JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  globalThis.__asaPgPool = pool;
-  globalThis.__asaPgUrl = databaseUrl;
-  globalThis.__asaStorageMode = "postgres";
-  return pool;
 }
 
-async function readPgDb(): Promise<CmsDatabase | null> {
-  const pool = await getPgPool();
-  if (!pool) return null;
-  const res = await pool.query<{ data: unknown }>(
-    "SELECT data FROM cms_state WHERE id = $1 LIMIT 1",
-    ["primary"]
-  );
-  if (!res.rows[0]) return null;
-  const parsed = cmsDatabaseSchema.safeParse(res.rows[0].data);
-  return parsed.success ? parsed.data : null;
+async function readPrismaDb(prisma: PrismaClient): Promise<CmsDatabase> {
+  await ensurePrismaSeeded(prisma, false);
+
+  const [projectRows, loreRows, siteRow, inquiryRows] = await Promise.all([
+    prisma.project.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.loreCard.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.siteContent.findUnique({ where: { id: "primary" } }),
+    prisma.inquiry.findMany({ orderBy: { createdAt: "desc" } }),
+  ]);
+
+  const fallbackSite = createSeedDatabase().siteContent;
+
+  const db: CmsDatabase = {
+    projects: projectRows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      client: r.client,
+      project: r.project,
+      extra: r.extra ?? undefined,
+      image: r.image,
+      thumb: r.thumb || r.image,
+      cat: (r.cat.length ? r.cat : ["production"]) as CmsProject["cat"],
+      highlight: r.highlight,
+      published: r.published,
+      sortOrder: r.sortOrder,
+      vimeo: (r.vimeo as CmsProject["vimeo"]) ?? null,
+      details: r.details as CmsProject["details"],
+      updatedAt: r.updatedAt.toISOString(),
+    })),
+    loreCards: loreRows.map((c) => ({
+      id: c.id,
+      n: c.n,
+      title: c.title,
+      src: c.src,
+      w: c.w,
+      h: c.h,
+      published: c.published,
+      sortOrder: c.sortOrder,
+    })),
+    siteContent: siteRow
+      ? {
+          home: siteRow.home as CmsSiteContent["home"],
+          seo: siteRow.seo as CmsSiteContent["seo"],
+          aboutSections:
+            siteRow.aboutSections as CmsSiteContent["aboutSections"],
+          contact: siteRow.contact as CmsSiteContent["contact"],
+        }
+      : fallbackSite,
+    inquiries: inquiryRows.map((inq) => ({
+      id: inq.id,
+      name: inq.name,
+      email: inq.email,
+      brand: inq.brand,
+      scope: inq.scope,
+      budget: inq.budget,
+      message: inq.message,
+      status: inq.status as CmsInquiry["status"],
+      createdAt: inq.createdAt.toISOString(),
+    })),
+  };
+
+  globalThis.__asaStorageMode = "postgres";
+  return db;
 }
 
-async function writePgDb(db: CmsDatabase): Promise<boolean> {
-  const pool = await getPgPool();
-  if (!pool) return false;
-  await pool.query(
-    `INSERT INTO cms_state (id, data, updated_at)
-     VALUES ($1, $2::jsonb, NOW())
-     ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
-    ["primary", JSON.stringify(db)]
-  );
-  globalThis.__asaStorageMode = "postgres";
-  return true;
+export async function seedDatabaseWithPrisma(): Promise<{
+  projects: number;
+  loreCards: number;
+}> {
+  const prisma = await getPrismaClient();
+  if (!prisma) {
+    throw new Error("DATABASE_URL is not configured.");
+  }
+  await ensurePrismaSeeded(prisma, false);
+  const [projects, loreCards] = await Promise.all([
+    prisma.project.count(),
+    prisma.loreCard.count(),
+  ]);
+  return { projects, loreCards };
 }
 
 async function resolveDataDirConfig(): Promise<{
@@ -185,13 +299,14 @@ export async function getStorageStatus(): Promise<{
   mode: "postgres" | "filesystem" | "memory";
   dirLabel: string;
 }> {
-  const databaseUrl = await readServerEnv("DATABASE_URL");
-  if (databaseUrl) {
+  const prisma = await getPrismaClient();
+  if (prisma) {
     try {
-      await getPgPool();
-      return { mode: "postgres", dirLabel: "DATABASE_URL (PostgreSQL)" };
+      await prisma.$queryRaw`SELECT 1`;
+      globalThis.__asaStorageMode = "postgres";
+      return { mode: "postgres", dirLabel: "Prisma + PostgreSQL" };
     } catch {
-      // Fall through to disk/memory check if DB connection fails
+      // Fall through if DB unreachable
     }
   }
 
@@ -244,17 +359,9 @@ async function writeDiskDb(db: CmsDatabase): Promise<void> {
 }
 
 export async function getDb(): Promise<CmsDatabase> {
-  const databaseUrl = await readServerEnv("DATABASE_URL");
-  if (databaseUrl) {
-    // Always read fresh state from PostgreSQL so multi-instance serverless workers never serve stale edits.
-    const fromPg = await readPgDb();
-    const db = fromPg ?? createSeedDatabase();
-    globalThis.__asaCmsDb = db;
-    globalThis.__asaCmsSeedVersion = CMS_SEED_VERSION;
-    if (!fromPg) {
-      await writePgDb(db);
-    }
-    return db;
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    return readPrismaDb(prisma);
   }
 
   if (
@@ -277,12 +384,9 @@ export async function getDb(): Promise<CmsDatabase> {
   return db;
 }
 
-async function saveDb(next: CmsDatabase): Promise<CmsDatabase> {
+async function saveDiskOrMemoryDb(next: CmsDatabase): Promise<CmsDatabase> {
   globalThis.__asaCmsDb = next;
-  const wrotePg = await writePgDb(next);
-  if (!wrotePg) {
-    await writeDiskDb(next);
-  }
+  await writeDiskDb(next);
   return next;
 }
 
@@ -337,6 +441,28 @@ export async function getAdminSnapshot(): Promise<CmsDatabase> {
 }
 
 export async function upsertProject(input: CmsProject): Promise<CmsProject> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await ensurePrismaSeeded(prisma, false);
+    const existing = await prisma.project.findUnique({ where: { id: input.id } });
+    const count = await prisma.project.count();
+    const record: CmsProject = {
+      ...input,
+      thumb: input.thumb || input.image,
+      sortOrder: existing ? input.sortOrder : count,
+      updatedAt: new Date().toISOString(),
+    };
+    await prisma.project.upsert({
+      where: { id: record.id },
+      create: {
+        id: record.id,
+        ...toProjectJsonFields(record),
+      },
+      update: toProjectJsonFields(record),
+    });
+    return record;
+  }
+
   const db = await getDb();
   const idx = db.projects.findIndex((p) => p.id === input.id);
   const record: CmsProject = {
@@ -350,19 +476,56 @@ export async function upsertProject(input: CmsProject): Promise<CmsProject> {
       ? db.projects.map((p, i) => (i === idx ? record : p))
       : [...db.projects, { ...record, sortOrder: db.projects.length }];
 
-  await saveDb({ ...db, projects });
+  await saveDiskOrMemoryDb({ ...db, projects });
   return record;
 }
 
 export async function deleteProject(id: string): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.project.deleteMany({ where: { id } });
+    const remaining = await prisma.project.findMany({
+      orderBy: { sortOrder: "asc" },
+    });
+    await prisma.$transaction(
+      remaining.map((p, idx) =>
+        prisma.project.update({
+          where: { id: p.id },
+          data: { sortOrder: idx },
+        })
+      )
+    );
+    return;
+  }
+
   const db = await getDb();
   const projects = db.projects
     .filter((p) => p.id !== id)
     .map((p, idx) => ({ ...p, sortOrder: idx }));
-  await saveDb({ ...db, projects });
+  await saveDiskOrMemoryDb({ ...db, projects });
 }
 
 export async function reorderProjects(orderedIds: string[]): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    const all = await prisma.project.findMany({ orderBy: { sortOrder: "asc" } });
+    const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
+    const sorted = [...all].sort(
+      (a, b) =>
+        (orderMap.get(a.id) ?? a.sortOrder) -
+        (orderMap.get(b.id) ?? b.sortOrder)
+    );
+    await prisma.$transaction(
+      sorted.map((p, idx) =>
+        prisma.project.update({
+          where: { id: p.id },
+          data: { sortOrder: idx },
+        })
+      )
+    );
+    return;
+  }
+
   const db = await getDb();
   const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
   const projects = [...db.projects]
@@ -372,13 +535,43 @@ export async function reorderProjects(orderedIds: string[]): Promise<void> {
         (orderMap.get(b.id) ?? b.sortOrder)
     )
     .map((p, idx) => ({ ...p, sortOrder: idx }));
-  await saveDb({ ...db, projects });
+  await saveDiskOrMemoryDb({ ...db, projects });
 }
 
 export async function toggleProjectFlag(
   id: string,
   field: "published" | "highlight"
 ): Promise<CmsProject | null> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    const existing = await prisma.project.findUnique({ where: { id } });
+    if (!existing) return null;
+    const nextVal = !existing[field];
+    const updated = await prisma.project.update({
+      where: { id },
+      data: {
+        [field]: nextVal,
+        updatedAt: new Date(),
+      },
+    });
+    return {
+      id: updated.id,
+      slug: updated.slug,
+      client: updated.client,
+      project: updated.project,
+      extra: updated.extra ?? undefined,
+      image: updated.image,
+      thumb: updated.thumb || updated.image,
+      cat: (updated.cat.length ? updated.cat : ["production"]) as CmsProject["cat"],
+      highlight: updated.highlight,
+      published: updated.published,
+      sortOrder: updated.sortOrder,
+      vimeo: (updated.vimeo as CmsProject["vimeo"]) ?? null,
+      details: updated.details as CmsProject["details"],
+      updatedAt: updated.updatedAt.toISOString(),
+    };
+  }
+
   const db = await getDb();
   let updated: CmsProject | null = null;
   const projects = db.projects.map((p) => {
@@ -390,11 +583,53 @@ export async function toggleProjectFlag(
     };
     return updated;
   });
-  await saveDb({ ...db, projects });
+  await saveDiskOrMemoryDb({ ...db, projects });
   return updated;
 }
 
 export async function upsertLoreCard(input: CmsLoreCard): Promise<CmsLoreCard> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await ensurePrismaSeeded(prisma, false);
+    const count = await prisma.loreCard.count();
+    const existing = await prisma.loreCard.findUnique({ where: { id: input.id } });
+    const sortOrder = existing ? input.sortOrder : count;
+    await prisma.loreCard.upsert({
+      where: { id: input.id },
+      create: {
+        id: input.id,
+        n: existing ? input.n : count + 1,
+        title: input.title,
+        src: input.src,
+        w: input.w,
+        h: input.h,
+        published: input.published,
+        sortOrder,
+      },
+      update: {
+        n: input.n,
+        title: input.title,
+        src: input.src,
+        w: input.w,
+        h: input.h,
+        published: input.published,
+        sortOrder,
+      },
+    });
+
+    const all = await prisma.loreCard.findMany({ orderBy: { sortOrder: "asc" } });
+    await prisma.$transaction(
+      all.map((c, idx) =>
+        prisma.loreCard.update({
+          where: { id: c.id },
+          data: { sortOrder: idx, n: idx + 1 },
+        })
+      )
+    );
+    const saved = await prisma.loreCard.findUnique({ where: { id: input.id } });
+    return saved ?? input;
+  }
+
   const db = await getDb();
   const idx = db.loreCards.findIndex((c) => c.id === input.id);
   const loreCards =
@@ -413,20 +648,57 @@ export async function upsertLoreCard(input: CmsLoreCard): Promise<CmsLoreCard> {
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((c, i) => ({ ...c, sortOrder: i, n: i + 1 }));
 
-  await saveDb({ ...db, loreCards: normalized });
+  await saveDiskOrMemoryDb({ ...db, loreCards: normalized });
   return normalized.find((c) => c.id === input.id) ?? input;
 }
 
 export async function deleteLoreCard(id: string): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.loreCard.deleteMany({ where: { id } });
+    const remaining = await prisma.loreCard.findMany({
+      orderBy: { sortOrder: "asc" },
+    });
+    await prisma.$transaction(
+      remaining.map((c, idx) =>
+        prisma.loreCard.update({
+          where: { id: c.id },
+          data: { sortOrder: idx, n: idx + 1 },
+        })
+      )
+    );
+    return;
+  }
+
   const db = await getDb();
   const loreCards = db.loreCards
     .filter((c) => c.id !== id)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((c, idx) => ({ ...c, sortOrder: idx, n: idx + 1 }));
-  await saveDb({ ...db, loreCards });
+  await saveDiskOrMemoryDb({ ...db, loreCards });
 }
 
 export async function reorderLoreCards(orderedIds: string[]): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    const all = await prisma.loreCard.findMany({ orderBy: { sortOrder: "asc" } });
+    const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
+    const sorted = [...all].sort(
+      (a, b) =>
+        (orderMap.get(a.id) ?? a.sortOrder) -
+        (orderMap.get(b.id) ?? b.sortOrder)
+    );
+    await prisma.$transaction(
+      sorted.map((c, idx) =>
+        prisma.loreCard.update({
+          where: { id: c.id },
+          data: { sortOrder: idx, n: idx + 1 },
+        })
+      )
+    );
+    return;
+  }
+
   const db = await getDb();
   const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
   const loreCards = [...db.loreCards]
@@ -436,26 +708,68 @@ export async function reorderLoreCards(orderedIds: string[]): Promise<void> {
         (orderMap.get(b.id) ?? b.sortOrder)
     )
     .map((c, idx) => ({ ...c, sortOrder: idx, n: idx + 1 }));
-  await saveDb({ ...db, loreCards });
+  await saveDiskOrMemoryDb({ ...db, loreCards });
 }
 
 export async function updateSiteContent(
   siteContent: CmsSiteContent
 ): Promise<CmsSiteContent> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.siteContent.upsert({
+      where: { id: "primary" },
+      create: {
+        id: "primary",
+        home: siteContent.home as unknown as Prisma.InputJsonValue,
+        seo: siteContent.seo as unknown as Prisma.InputJsonValue,
+        aboutSections:
+          siteContent.aboutSections as unknown as Prisma.InputJsonValue,
+        contact: siteContent.contact as unknown as Prisma.InputJsonValue,
+      },
+      update: {
+        home: siteContent.home as unknown as Prisma.InputJsonValue,
+        seo: siteContent.seo as unknown as Prisma.InputJsonValue,
+        aboutSections:
+          siteContent.aboutSections as unknown as Prisma.InputJsonValue,
+        contact: siteContent.contact as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return siteContent;
+  }
+
   const db = await getDb();
-  await saveDb({ ...db, siteContent });
+  await saveDiskOrMemoryDb({ ...db, siteContent });
   return siteContent;
 }
 
 export async function createInquiry(input: InquiryInput): Promise<CmsInquiry> {
-  const db = await getDb();
   const inquiry: CmsInquiry = {
     ...input,
     id: `inq-${crypto.randomUUID()}`,
     status: "new",
     createdAt: new Date().toISOString(),
   };
-  await saveDb({ ...db, inquiries: [inquiry, ...db.inquiries] });
+
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.inquiry.create({
+      data: {
+        id: inquiry.id,
+        name: inquiry.name,
+        email: inquiry.email,
+        brand: inquiry.brand,
+        scope: inquiry.scope,
+        budget: inquiry.budget,
+        message: inquiry.message,
+        status: inquiry.status,
+        createdAt: new Date(inquiry.createdAt),
+      },
+    });
+    return inquiry;
+  }
+
+  const db = await getDb();
+  await saveDiskOrMemoryDb({ ...db, inquiries: [inquiry, ...db.inquiries] });
   return inquiry;
 }
 
@@ -463,20 +777,41 @@ export async function updateInquiryStatus(
   id: string,
   status: "new" | "reviewed" | "archived"
 ): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.inquiry.updateMany({
+      where: { id },
+      data: { status },
+    });
+    return;
+  }
+
   const db = await getDb();
   const inquiries = db.inquiries.map((inq) =>
     inq.id === id ? { ...inq, status } : inq
   );
-  await saveDb({ ...db, inquiries });
+  await saveDiskOrMemoryDb({ ...db, inquiries });
 }
 
 export async function deleteInquiry(id: string): Promise<void> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await prisma.inquiry.deleteMany({ where: { id } });
+    return;
+  }
+
   const db = await getDb();
   const inquiries = db.inquiries.filter((inq) => inq.id !== id);
-  await saveDb({ ...db, inquiries });
+  await saveDiskOrMemoryDb({ ...db, inquiries });
 }
 
 export async function resetCmsDatabase(): Promise<CmsDatabase> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    await ensurePrismaSeeded(prisma, true);
+    return readPrismaDb(prisma);
+  }
+
   const fresh = createSeedDatabase();
-  return saveDb(fresh);
+  return saveDiskOrMemoryDb(fresh);
 }

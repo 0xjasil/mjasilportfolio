@@ -1,0 +1,66 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id        String   @id
+  slug      String   @unique
+  client    String
+  project   String
+  extra     String?
+  image     String
+  thumb     String   @default("")
+  cat       String[]
+  highlight Boolean  @default(false)
+  published Boolean  @default(true)
+  sortOrder Int      @default(0) @map("sort_order")
+  vimeo     Json?
+  details   Json
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("projects")
+}
+
+model LoreCard {
+  id        String  @id
+  n         Int
+  title     String
+  src       String
+  w         Int     @default(1000)
+  h         Int     @default(1000)
+  published Boolean @default(true)
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@map("lore_cards")
+}
+
+model SiteContent {
+  id            String   @id @default("primary")
+  home          Json
+  seo           Json
+  aboutSections Json     @map("about_sections")
+  contact       Json
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("site_content")
+}
+
+model Inquiry {
+  id        String   @id
+  name      String
+  email     String
+  brand     String   @default("")
+  scope     String
+  budget    String
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("inquiries")
+}
