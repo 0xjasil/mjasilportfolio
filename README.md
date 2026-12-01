@@ -2,7 +2,7 @@
 
 Personal software developer portfolio & CMS separated into two independent deployable folders:
 
-- **`backend/`** — Standalone Node / Vercel REST API server (`PORT=3001`) with HMAC cookie auth, Cloudinary CDN uploads, and optional PostgreSQL (`DATABASE_URL`) or built-in JSON file store (`.data/asa-cms.json`)
+- **`backend/`** — Standalone Node / Vercel REST API server (`PORT=3001`) with HMAC cookie auth, Cloudinary CDN uploads, and **Prisma + PostgreSQL** (`portfolio` schema, optional `DATABASE_URL`) with built-in JSON file store fallback (`.data/asa-cms.json`)
 - **`frontend/`** — Unified TanStack Start SSR + React 19 UI containing **both** the public portfolio and `/admin` CMS (`PORT=8080`), communicating with `backend/` over HTTP REST (`/api/*`)
 
 ## Architecture

@@ -6,6 +6,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["portfolio"]
 }
 
 model Project {
@@ -25,6 +26,7 @@ model Project {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("projects")
+  @@schema("portfolio")
 }
 
 model LoreCard {
@@ -38,6 +40,7 @@ model LoreCard {
   sortOrder Int     @default(0) @map("sort_order")
 
   @@map("lore_cards")
+  @@schema("portfolio")
 }
 
 model SiteContent {
@@ -49,6 +52,7 @@ model SiteContent {
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("site_content")
+  @@schema("portfolio")
 }
 
 model Inquiry {
@@ -63,4 +67,5 @@ model Inquiry {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("inquiries")
+  @@schema("portfolio")
 }

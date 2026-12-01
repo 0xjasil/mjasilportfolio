@@ -10,6 +10,7 @@ export default tseslint.config(
     ignores: [
       "dist",
       "backend/dist",
+      "backend/prisma",
       "frontend/.output",
       "frontend/.tanstack",
       ".output",
