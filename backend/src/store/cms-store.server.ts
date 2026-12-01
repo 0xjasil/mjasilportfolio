@@ -246,13 +246,7 @@ async function writeDiskDb(db: CmsDatabase): Promise<void> {
 export async function getDb(): Promise<CmsDatabase> {
   const databaseUrl = await readServerEnv("DATABASE_URL");
   if (databaseUrl) {
-    if (
-      globalThis.__asaCmsDb &&
-      globalThis.__asaCmsSeedVersion === CMS_SEED_VERSION &&
-      globalThis.__asaPgUrl === databaseUrl
-    ) {
-      return globalThis.__asaCmsDb;
-    }
+    // Always read fresh state from PostgreSQL so multi-instance serverless workers never serve stale edits.
     const fromPg = await readPgDb();
     const db = fromPg ?? createSeedDatabase();
     globalThis.__asaCmsDb = db;

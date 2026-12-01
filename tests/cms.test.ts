@@ -19,6 +19,7 @@ import {
   parseVimeoId,
 } from "@backend/src/schemas/cms-types";
 import {
+  createCloudinaryUploadSignature,
   getCloudinaryStatus,
   resolveCloudinaryFolder,
   toCloudinaryTransformedUrl,
@@ -161,6 +162,24 @@ describe("CMS types & helpers", () => {
     vi.stubEnv("NODE_ENV", "production");
     try {
       expect(await isProductionMode()).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("creates signed Cloudinary upload signatures without leaking apiSecret", async () => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo-cloud");
+    vi.stubEnv("CLOUDINARY_API_KEY", "123456");
+    vi.stubEnv("CLOUDINARY_API_SECRET", "super-secret-value");
+    vi.stubEnv("CLOUDINARY_FOLDER", "mjasil-portfolio");
+    try {
+      const sig = await createCloudinaryUploadSignature("portfolio/projects");
+      expect(sig.mode).toBe("signed");
+      expect(sig.cloudName).toBe("demo-cloud");
+      expect(sig.folder).toBe("mjasil-portfolio/projects");
+      expect(sig.apiKey).toBe("123456");
+      expect(sig.signature).toMatch(/^[a-f0-9]{40}$/);
+      expect(JSON.stringify(sig)).not.toContain("super-secret-value");
     } finally {
       vi.unstubAllEnvs();
     }

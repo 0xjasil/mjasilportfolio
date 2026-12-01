@@ -11,7 +11,13 @@ export function optimizeCdnImage(src: string, width?: number): string {
     return src;
   }
   const [prefix, suffix] = src.split("/image/upload/");
-  if (!prefix || !suffix || /^(?:[a-z]+_[^/]+,)*f_auto/.test(suffix)) {
+  if (!prefix || !suffix) return src;
+  if (suffix.startsWith("f_auto,q_auto/")) {
+    return width
+      ? `${prefix}/image/upload/f_auto,q_auto,w_${Math.round(width)},c_limit/${suffix.slice("f_auto,q_auto/".length)}`
+      : src;
+  }
+  if (/^(?:[a-z]+_[^/]+,)*f_auto/.test(suffix)) {
     return src;
   }
   const transforms = width

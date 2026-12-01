@@ -61,6 +61,16 @@ export interface MediaUploadInput {
   height?: number;
 }
 
+export interface MediaUploadSignature {
+  mode: MediaStatus["mode"];
+  cloudName: string | null;
+  folder: string;
+  apiKey?: string;
+  timestamp?: string;
+  signature?: string;
+  uploadPreset?: string;
+}
+
 export interface MediaUploadResult {
   url: string;
   thumbUrl: string;
@@ -170,6 +180,7 @@ async function apiRequest<T>(
   const response = await fetch(apiUrl(path), {
     method: options.method ?? "GET",
     headers,
+    cache: "no-store",
     credentials: "include",
     ...(options.body === undefined
       ? {}
@@ -337,6 +348,12 @@ export const resetCmsSeedFn = () =>
 
 export const getMediaConfigFn = () =>
   apiRequest<MediaStatus>("/admin/media/config");
+
+export const signMediaUploadFn = ({ folder }: { folder?: string }) =>
+  apiRequest<MediaUploadSignature>("/admin/media/sign", {
+    method: "POST",
+    body: { folder },
+  });
 
 export const getSystemStatusFn = () =>
   apiRequest<SystemStatus>("/admin/system");

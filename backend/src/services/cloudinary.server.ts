@@ -101,6 +101,51 @@ function estimateDataUrlBytes(dataUrl: string): number {
   return Math.floor((base64.length * 3) / 4);
 }
 
+export interface CloudinaryUploadSignature {
+  mode: CloudinaryStatus["mode"];
+  cloudName: string | null;
+  folder: string;
+  apiKey?: string;
+  timestamp?: string;
+  signature?: string;
+  uploadPreset?: string;
+}
+
+export async function createCloudinaryUploadSignature(
+  requestedFolder?: string
+): Promise<CloudinaryUploadSignature> {
+  const status = await getCloudinaryStatus();
+  const folder = await resolveCloudinaryFolder(requestedFolder);
+
+  if (!status.configured || !status.cloudName) {
+    return { mode: "inline", cloudName: null, folder };
+  }
+
+  if (status.mode === "signed") {
+    const [apiKey, apiSecret] = await Promise.all([
+      readServerEnv("CLOUDINARY_API_KEY"),
+      readServerEnv("CLOUDINARY_API_SECRET"),
+    ]);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = await signCloudinaryParams({ folder, timestamp }, apiSecret);
+    return {
+      mode: "signed",
+      cloudName: status.cloudName,
+      folder,
+      apiKey,
+      timestamp,
+      signature,
+    };
+  }
+
+  return {
+    mode: "unsigned",
+    cloudName: status.cloudName,
+    folder,
+    uploadPreset: await readServerEnv("CLOUDINARY_UPLOAD_PRESET"),
+  };
+}
+
 export async function uploadMediaAsset(
   rawInput: CloudinaryUploadInput
 ): Promise<MediaUploadResult> {

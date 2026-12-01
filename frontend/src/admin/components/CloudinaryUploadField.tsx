@@ -3,8 +3,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   cmsQueryKeys,
   getMediaConfigFn,
+  signMediaUploadFn,
   uploadMediaFn,
 } from "@frontend/lib/cms-api";
+import { optimizeCdnImage } from "@frontend/lib/cdn";
 import { LazyImage } from "@frontend/components/Motion";
 
 export interface UploadedImageMeta {
@@ -83,6 +85,49 @@ export function CloudinaryUploadField({
         if (file.size > 8 * 1024 * 1024) {
           throw new Error(`"${file.name}" exceeds the 8MB limit.`);
         }
+
+        // Request upload signature first so large images upload directly to Cloudinary without hitting serverless body limits.
+        const sig = await signMediaUploadFn({ folder });
+        if (sig.mode !== "inline" && sig.cloudName) {
+          const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(
+            sig.cloudName
+          )}/image/upload`;
+          const body = new FormData();
+          body.append("file", file);
+          body.append("folder", sig.folder);
+          if (sig.mode === "signed" && sig.apiKey && sig.timestamp && sig.signature) {
+            body.append("api_key", sig.apiKey);
+            body.append("timestamp", sig.timestamp);
+            body.append("signature", sig.signature);
+          } else if (sig.uploadPreset) {
+            body.append("upload_preset", sig.uploadPreset);
+          }
+
+          const cloudRes = await fetch(endpoint, { method: "POST", body });
+          if (!cloudRes.ok) {
+            const errText = await cloudRes.text().catch(() => "");
+            throw new Error(
+              `Cloudinary upload failed (${cloudRes.status}): ${errText.slice(0, 180) || cloudRes.statusText}`
+            );
+          }
+          const cloudJson = (await cloudRes.json()) as {
+            secure_url?: string;
+            width?: number;
+            height?: number;
+          };
+          if (!cloudJson.secure_url) {
+            throw new Error("Cloudinary upload did not return secure_url.");
+          }
+          results.push({
+            url: optimizeCdnImage(cloudJson.secure_url),
+            thumbUrl: optimizeCdnImage(cloudJson.secure_url, 600),
+            width: cloudJson.width ?? 1200,
+            height: cloudJson.height ?? 900,
+            storage: "cloudinary",
+          });
+          continue;
+        }
+
         const dataUrl = await readFileAsDataUrl(file);
         const dims = await measureImage(dataUrl);
         const res = await uploadMediaFn({
@@ -220,6 +265,19 @@ export function CloudinaryUploadField({
       {statusNote && (
         <p className="text-[10px] uppercase text-[var(--asa-white)]">
           {statusNote}
+        </p>
+      )}
+      {!multiple && value.includes("res.cloudinary.com") && (
+        <p className="truncate font-mono text-[10px] text-[var(--asa-gray)]">
+          Cloud link:{" "}
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-[var(--asa-white)]"
+          >
+            {value}
+          </a>
         </p>
       )}
       {errorMsg && <p className="text-xs text-destructive">{errorMsg}</p>}

@@ -16,6 +16,7 @@ import {
   inquiryInputSchema,
 } from "./schemas/cms-types.js";
 import {
+  createCloudinaryUploadSignature,
   getCloudinaryStatus,
   uploadMediaAsset,
 } from "./services/cloudinary.server.js";
@@ -104,6 +105,7 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
 function sendJson(res: ServerResponse, status: number, data: unknown): void {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.end(JSON.stringify(data));
 }
 
@@ -319,6 +321,15 @@ export async function handleRequest(
     if (method === "GET" && pathname === "/api/admin/media/config") {
       await requireAdmin(req);
       sendJson(res, 200, await getCloudinaryStatus());
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/admin/media/sign") {
+      await requireAdmin(req);
+      const { folder } = z
+        .object({ folder: z.string().trim().max(80).optional() })
+        .parse(await readJsonBody(req));
+      sendJson(res, 200, await createCloudinaryUploadSignature(folder));
       return;
     }
 

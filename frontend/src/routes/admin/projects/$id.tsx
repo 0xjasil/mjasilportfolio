@@ -14,5 +14,5 @@ export const Route = createFileRoute("/admin/projects/$id")({
 
 function AdminProjectEditorRouteComponent() {
   const { id } = Route.useParams();
-  return <AdminProjectEditorPage id={id} />;
+  return <AdminProjectEditorPage key={id} id={id} />;
 }

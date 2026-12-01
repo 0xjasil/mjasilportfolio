@@ -113,10 +113,19 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const safeSlug = slugify(form.slug) || slugify(form.client) || form.id;
+    const coverImage = form.image.trim();
+    if (!coverImage) {
+      setSaveMsg(null);
+      setErrorMsg("Please upload or enter a Cover Image URL before saving.");
+      return;
+    }
+
     const nextPayload: CmsProject = {
       ...form,
-      slug: form.slug || slugify(form.client),
-      thumb: form.thumb || form.image,
+      slug: safeSlug,
+      image: coverImage,
+      thumb: form.thumb.trim() || coverImage,
       vimeo: parsedVimeoId
         ? {
             id: parsedVimeoId,
