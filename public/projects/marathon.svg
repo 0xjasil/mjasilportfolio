@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#000000" />
+  <rect x="64" y="64" width="1472" height="872" stroke="#2A2A2A" stroke-width="1" />
+  <path d="M112 620 C360 620 420 260 720 340 C1020 420 1120 220 1488 260" stroke="#FFFFFF" stroke-width="2" fill="none" />
+  <path d="M112 660 C360 660 440 320 720 390 C1020 460 1140 280 1488 320" stroke="#333333" stroke-width="1" fill="none" />
+  <circle cx="420" cy="376" r="8" fill="#FFFFFF" />
+  <circle cx="720" cy="340" r="8" fill="#FFFFFF" />
+  <circle cx="1140" cy="272" r="8" fill="#FFFFFF" />
+  <line x1="420" y1="376" x2="420" y2="700" stroke="#2A2A2A" stroke-dasharray="4 4" />
+  <line x1="720" y1="340" x2="720" y2="700" stroke="#2A2A2A" stroke-dasharray="4 4" />
+  <line x1="1140" y1="272" x2="1140" y2="700" stroke="#2A2A2A" stroke-dasharray="4 4" />
+  <text x="112" y="132" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">03 / EVENT &amp; REGISTRATION ENGINE</text>
+  <text x="112" y="810" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.6">MARATHON MANAGEMENT PORTAL</text>
+  <text x="112" y="852" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400">REGISTRATIONS · PARTICIPANTS · EVENT LOGISTICS</text>
+</svg>

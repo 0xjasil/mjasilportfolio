@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#000000" />
+  <rect x="64" y="64" width="1472" height="872" stroke="#2A2A2A" stroke-width="1" />
+  <rect x="112" y="176" width="280" height="540" stroke="#2A2A2A" fill="#090909" />
+  <rect x="424" y="176" width="1064" height="180" stroke="#FFFFFF" fill="#0D0D0D" />
+  <rect x="424" y="388" width="516" height="328" stroke="#333333" fill="#090909" />
+  <rect x="972" y="388" width="516" height="328" stroke="#333333" fill="#090909" />
+  <line x1="144" y1="240" x2="360" y2="240" stroke="#FFFFFF" stroke-width="2" />
+  <line x1="144" y1="286" x2="310" y2="286" stroke="#555555" stroke-width="2" />
+  <line x1="144" y1="332" x2="335" y2="332" stroke="#555555" stroke-width="2" />
+  <line x1="144" y1="378" x2="290" y2="378" stroke="#555555" stroke-width="2" />
+  <rect x="468" y="440" width="428" height="24" fill="#1F1F1F" />
+  <rect x="468" y="440" width="290" height="24" fill="#FFFFFF" />
+  <rect x="1016" y="440" width="428" height="24" fill="#1F1F1F" />
+  <rect x="1016" y="440" width="356" height="24" fill="#AAAAAA" />
+  <text x="112" y="132" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">02 / EDTECH FULL-STACK PLATFORM</text>
+  <text x="112" y="810" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.6">LEARNING MANAGEMENT SYSTEM</text>
+  <text x="112" y="852" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400">COURSES · STUDENTS · MATERIALS · EDUCATIONAL ACTIVITIES</text>
+</svg>

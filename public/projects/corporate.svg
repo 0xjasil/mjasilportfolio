@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#000000" />
+  <rect x="64" y="64" width="1472" height="872" stroke="#2A2A2A" stroke-width="1" />
+  <rect x="112" y="180" width="880" height="520" stroke="#FFFFFF" fill="#0B0B0B" />
+  <rect x="1032" y="180" width="456" height="520" stroke="#444444" fill="#090909" />
+  <line x1="112" y1="244" x2="992" y2="244" stroke="#2A2A2A" />
+  <line x1="1032" y1="244" x2="1488" y2="244" stroke="#2A2A2A" />
+  <rect x="156" y="296" width="520" height="18" fill="#FFFFFF" />
+  <rect x="156" y="336" width="420" height="12" fill="#555555" />
+  <rect x="156" y="420" width="240" height="220" stroke="#2A2A2A" />
+  <rect x="424" y="420" width="240" height="220" stroke="#2A2A2A" />
+  <rect x="692" y="420" width="240" height="220" stroke="#2A2A2A" />
+  <rect x="1072" y="296" width="376" height="18" fill="#AAAAAA" />
+  <rect x="1072" y="340" width="376" height="300" stroke="#2A2A2A" />
+  <text x="112" y="132" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">04 / RESPONSIVE WEB SYSTEMS</text>
+  <text x="112" y="810" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.6">BUSINESS &amp; CORPORATE WEBSITES</text>
+  <text x="112" y="852" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400">MODERN DESIGN · PERFORMANCE · USER EXPERIENCE</text>
+</svg>

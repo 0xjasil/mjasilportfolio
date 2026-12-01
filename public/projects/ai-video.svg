@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" fill="none">
+  <rect width="1200" height="1500" fill="#000000" />
+  <rect x="64" y="64" width="1072" height="1372" stroke="#2A2A2A" />
+  <rect x="112" y="220" width="976" height="680" stroke="#FFFFFF" fill="#090909" />
+  <polygon points="540,490 540,630 680,560" stroke="#FFFFFF" stroke-width="2" fill="none" />
+  <line x1="112" y1="980" x2="1088" y2="980" stroke="#2A2A2A" />
+  <rect x="112" y="1020" width="220" height="10" fill="#FFFFFF" />
+  <rect x="356" y="1020" width="380" height="10" fill="#AAAAAA" />
+  <rect x="760" y="1020" width="328" height="10" fill="#2A2A2A" />
+  <text x="112" y="140" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">05 / AI VIDEO &amp; CREATIVE LAB</text>
+  <text x="112" y="1280" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4">AI-POWERED CONTENT</text>
+  <text x="112" y="1328" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400">GENERATIVE WORKFLOWS · MOTION · VISUAL STORYTELLING</text>
+</svg>

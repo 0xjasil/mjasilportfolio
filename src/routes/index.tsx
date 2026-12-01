@@ -1,23 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  cmsQueryKeys,
+  getPortfolioBootstrapFn,
+} from "@/backend/api/cms-server-fns";
+import { SITE_META, buildPageHead } from "@/frontend/lib/seo";
+import { HomePage } from "@/frontend/pages/HomePage";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  loader: async ({ context }) => {
+    return context.queryClient.ensureQueryData({
+      queryKey: cmsQueryKeys.publicBootstrap,
+      queryFn: () => getPortfolioBootstrapFn(),
+    });
+  },
+  component: HomePage,
+  head: ({ loaderData }) =>
+    buildPageHead({
+      title: loaderData?.siteContent.seo.title || SITE_META.defaultTitle,
+      description:
+        loaderData?.siteContent.seo.description || SITE_META.defaultDescription,
+      path: "/",
+      image:
+        loaderData?.highlightProjects[0]?.image || SITE_META.defaultImage,
+      type: "website",
+    }),
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}

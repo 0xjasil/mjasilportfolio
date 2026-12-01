@@ -1,0 +1,205 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createInquiry,
+  deleteProject,
+  getAdminSnapshot,
+  getProjectBySlug,
+  getPublicSnapshot,
+  resetCmsDatabase,
+  toggleProjectFlag,
+  updateInquiryStatus,
+  upsertProject,
+} from "@/backend/store/cms-store.server";
+import {
+  cloudinaryUploadSchema,
+  inquiryInputSchema,
+  parseVimeoId,
+} from "@/backend/schemas/cms-types";
+import {
+  getCloudinaryStatus,
+  toCloudinaryTransformedUrl,
+  uploadMediaAsset,
+} from "@/backend/services/cloudinary.server";
+import { optimizeCdnImage } from "@/frontend/lib/cdn";
+import { buildPageHead, buildPortfolioJsonLd } from "@/frontend/lib/seo";
+
+describe("CMS types & helpers", () => {
+  it("extracts numeric Vimeo IDs from IDs or URLs", () => {
+    expect(parseVimeoId("1115773154")).toBe("1115773154");
+    expect(parseVimeoId("https://vimeo.com/1115773154")).toBe("1115773154");
+    expect(parseVimeoId("https://player.vimeo.com/video/1080168183?h=abc")).toBe(
+      "1080168183"
+    );
+    expect(parseVimeoId("")).toBeNull();
+    expect(parseVimeoId("not-a-vimeo-url")).toBeNull();
+  });
+
+  it("validates brief submissions via inquiryInputSchema", () => {
+    const valid = inquiryInputSchema.safeParse({
+      name: "Alex Rivera",
+      email: "alex@studio.com",
+      brand: "Studio Test",
+      scope: "Production + Creative Direction",
+      budget: "$50k – $100k",
+      message: "Looking to produce a global launch film in Q3.",
+    });
+    expect(valid.success).toBe(true);
+
+    const invalid = inquiryInputSchema.safeParse({
+      name: "A",
+      email: "bad-email",
+      scope: "Production",
+      budget: "TBD",
+      message: "short",
+    });
+    expect(invalid.success).toBe(false);
+  });
+
+  it("injects Cloudinary f_auto,q_auto transforms and leaves local/other URLs intact", () => {
+    const raw =
+      "https://res.cloudinary.com/demo/image/upload/v1700000000/portfolio/cover.jpg";
+    expect(toCloudinaryTransformedUrl(raw, 600)).toBe(
+      "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_600,c_limit/v1700000000/portfolio/cover.jpg"
+    );
+    expect(optimizeCdnImage(raw, 960)).toBe(
+      "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_960,c_limit/v1700000000/portfolio/cover.jpg"
+    );
+    expect(optimizeCdnImage("/projects/moodest.svg", 480)).toBe(
+      "/projects/moodest.svg"
+    );
+  });
+
+  it("validates upload payloads and supports inline fallback when Cloudinary env is unset", async () => {
+    const tinyPng =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    expect(
+      cloudinaryUploadSchema.safeParse({ dataUrl: tinyPng, folder: "portfolio" })
+        .success
+    ).toBe(true);
+    expect(
+      cloudinaryUploadSchema.safeParse({ dataUrl: "https://example.com/a.png" })
+        .success
+    ).toBe(false);
+
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "");
+    vi.stubEnv("CLOUDINARY_API_KEY", "");
+    vi.stubEnv("CLOUDINARY_API_SECRET", "");
+    vi.stubEnv("CLOUDINARY_UPLOAD_PRESET", "");
+    try {
+      const status = await getCloudinaryStatus();
+      expect(status.configured).toBe(false);
+      const uploaded = await uploadMediaAsset({
+        dataUrl: tinyPng,
+        fileName: "tiny.png",
+        folder: "portfolio/test",
+        width: 1,
+        height: 1,
+      });
+      expect(uploaded.storage).toBe("inline");
+      expect(uploaded.url).toBe(tinyPng);
+      expect(uploaded.width).toBe(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("builds canonical SEO meta tags and Person JSON-LD structured data", () => {
+    const head = buildPageHead({
+      title: "Work — Mohamed Jasil",
+      description: "Featured projects by Mohamed Jasil.",
+      path: "/work",
+      image: "/projects/moodest.svg",
+    });
+    expect(head.meta.some((m) => "title" in m && m.title === "Work — Mohamed Jasil")).toBe(
+      true
+    );
+    expect(
+      head.meta.some(
+        (m) =>
+          "property" in m &&
+          m.property === "og:image" &&
+          m.content === "https://mjasil.vercel.app/projects/moodest.svg"
+      )
+    ).toBe(true);
+    expect(head.links[0]?.href).toBe("https://mjasil.vercel.app/work");
+
+    const schema = JSON.parse(buildPortfolioJsonLd()) as { "@graph": Array<{ name: string }> };
+    expect(schema["@graph"].some((node) => node.name === "Mohamed Jasil")).toBe(true);
+  });
+});
+
+describe("CMS store CRUD", () => {
+  beforeEach(async () => {
+    await resetCmsDatabase();
+  });
+
+  afterEach(async () => {
+    await resetCmsDatabase();
+  });
+
+  it("seeds public snapshot with published projects and lore cards", async () => {
+    const snap = await getPublicSnapshot();
+    expect(snap.projects.length).toBeGreaterThanOrEqual(4);
+    expect(snap.projects.some((p) => p.slug === "moodest")).toBe(true);
+    expect(snap.loreCards.length).toBeGreaterThanOrEqual(5);
+    expect(snap.siteContent.home.logo).toBe("/jasil-logo.svg");
+  });
+
+  it("creates, drafts/publishes, and deletes a project with preview gating", async () => {
+    const saved = await upsertProject({
+      id: "proj-test-campaign",
+      slug: "test-campaign",
+      client: "Test Client",
+      project: "Launch Film",
+      image: "https://example.com/cover.jpg",
+      thumb: "https://example.com/thumb.jpg",
+      cat: ["production", "creative"],
+      highlight: true,
+      published: false,
+      sortOrder: 0,
+      vimeo: null,
+      details: {
+        relevance: "Editorial relevance statement.",
+        services: [["Direction", "Production"]],
+        credits: [["Director", "ASA Studio"]],
+        slides: [],
+      },
+      updatedAt: new Date().toISOString(),
+    });
+
+    expect(saved.slug).toBe("test-campaign");
+
+    // Draft hidden from public lookup, visible with includeDrafts
+    expect((await getProjectBySlug("test-campaign", false)).project).toBeNull();
+    const preview = await getProjectBySlug("test-campaign", true);
+    expect(preview.project?.client).toBe("Test Client");
+
+    // Publish toggle exposes it publicly
+    await toggleProjectFlag(saved.id, "published");
+    const published = await getProjectBySlug("test-campaign", false);
+    expect(published.project?.published).toBe(true);
+
+    // Delete removes it cleanly
+    await deleteProject(saved.id);
+    expect((await getProjectBySlug("test-campaign", true)).project).toBeNull();
+  });
+
+  it("creates and updates inquiry statuses", async () => {
+    const created = await createInquiry({
+      name: "Jordan Lee",
+      email: "jordan@brand.io",
+      brand: "Brand Co",
+      scope: "Creative Direction",
+      budget: "$100k – $250k",
+      message: "Need a multi-market campaign film and visual identity rollout.",
+    });
+
+    expect(created.status).toBe("new");
+
+    await updateInquiryStatus(created.id, "reviewed");
+    const adminSnap = await getAdminSnapshot();
+    const found = adminSnap.inquiries.find((i) => i.id === created.id);
+    expect(found?.status).toBe("reviewed");
+  });
+});

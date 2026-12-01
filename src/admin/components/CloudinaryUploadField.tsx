@@ -1,0 +1,233 @@
+import { useRef, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  cmsQueryKeys,
+  getMediaConfigFn,
+  uploadMediaFn,
+} from "@/backend/api/cms-server-fns";
+import { LazyImage } from "@/frontend/components/Motion";
+
+export interface UploadedImageMeta {
+  url: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+  storage: "cloudinary" | "inline";
+}
+
+interface CloudinaryUploadFieldProps {
+  label: string;
+  value: string;
+  folder?: string;
+  required?: boolean;
+  placeholder?: string;
+  multiple?: boolean;
+  showPreview?: boolean;
+  onChange: (url: string) => void;
+  onUploaded?: (result: UploadedImageMeta) => void;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read selected file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function measureImage(
+  dataUrl: string
+): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({
+        width: img.naturalWidth || 1200,
+        height: img.naturalHeight || 900,
+      });
+    img.onerror = () => resolve({ width: 1200, height: 900 });
+    img.src = dataUrl;
+  });
+}
+
+export function CloudinaryUploadField({
+  label,
+  value,
+  folder = "portfolio",
+  required = false,
+  placeholder = "https://res.cloudinary.com/...",
+  multiple = false,
+  showPreview = true,
+  onChange,
+  onUploaded,
+}: CloudinaryUploadFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
+
+  const { data: mediaConfig } = useQuery({
+    queryKey: cmsQueryKeys.mediaStatus,
+    queryFn: () => getMediaConfigFn(),
+    staleTime: 60_000,
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: async (files: File[]) => {
+      const results: UploadedImageMeta[] = [];
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) {
+          throw new Error(`Unsupported file "${file.name}". Select an image.`);
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          throw new Error(`"${file.name}" exceeds the 8MB limit.`);
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        const dims = await measureImage(dataUrl);
+        const res = await uploadMediaFn({
+          data: {
+            dataUrl,
+            fileName: file.name,
+            folder,
+            width: dims.width,
+            height: dims.height,
+          },
+        });
+        results.push({
+          url: res.url,
+          thumbUrl: res.thumbUrl,
+          width: res.width,
+          height: res.height,
+          storage: res.storage,
+        });
+      }
+      return results;
+    },
+    onSuccess: (results) => {
+      setErrorMsg(null);
+      const first = results[0];
+      if (!multiple && first) {
+        onChange(first.url);
+      }
+      results.forEach((item) => onUploaded?.(item));
+      const storageLabel =
+        first?.storage === "cloudinary"
+          ? "Uploaded to Cloudinary CDN ✓"
+          : "Saved inline (set CLOUDINARY_* in .env for CDN upload)";
+      setStatusNote(
+        results.length > 1
+          ? `${results.length} images ${first?.storage === "cloudinary" ? "pushed to Cloudinary CDN ✓" : "added"}`
+          : storageLabel
+      );
+    },
+    onError: (err) => {
+      setStatusNote(null);
+      setErrorMsg(err instanceof Error ? err.message : "Upload failed.");
+    },
+  });
+
+  const handleFiles = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = multiple ? Array.from(fileList) : [fileList[0]!];
+    uploadMutation.mutate(files);
+  };
+
+  return (
+    <div className="space-y-3">
+      {!multiple && (
+        <label className="block">
+          <span className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs uppercase text-[var(--asa-gray)]">
+            <span>{label}</span>
+            <span className="font-mono text-[10px]">
+              {mediaConfig?.configured
+                ? `Cloudinary CDN (${mediaConfig.cloudName})`
+                : "Inline fallback (no CDN env)"}
+            </span>
+          </span>
+          <input
+            required={required}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs focus:border-[var(--asa-white)] focus:outline-none"
+          />
+        </label>
+      )}
+
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handleFiles(e.dataTransfer.files);
+        }}
+        className={`flex cursor-pointer flex-wrap items-center justify-between gap-3 border px-3 py-3 text-xs transition-colors ${
+          dragging
+            ? "border-[var(--asa-white)] bg-[var(--asa-faint)]"
+            : "border-dashed border-[var(--asa-dim)] bg-[var(--asa-black)] hover:border-[var(--asa-gray)]"
+        }`}
+      >
+        <div className="space-y-0.5">
+          <p className="font-bold uppercase text-[var(--asa-white)]">
+            {uploadMutation.isPending
+              ? "Uploading to CDN..."
+              : multiple
+                ? "+ Upload Stills to Cloudinary CDN"
+                : "Drop image or click to upload"}
+          </p>
+          <p className="text-[10px] text-[var(--asa-gray)]">
+            PNG, JPG, WebP, SVG · Max 8MB
+          </p>
+        </div>
+
+        <span className="btn-bracket">
+          <span>{uploadMutation.isPending ? "Wait..." : "Select File"}</span>
+        </span>
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple={multiple}
+          className="hidden"
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </div>
+
+      {statusNote && (
+        <p className="text-[10px] uppercase text-[var(--asa-white)]">
+          {statusNote}
+        </p>
+      )}
+      {errorMsg && <p className="text-xs text-destructive">{errorMsg}</p>}
+
+      {showPreview && !multiple && value && (
+        <div className="w-40 border border-[var(--asa-dim)] bg-[var(--asa-faint)] p-1.5">
+          <LazyImage
+            src={value}
+            alt={label}
+            widthHint={320}
+            className="aspect-[1.49] w-full object-cover"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,18 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AdminProjectEditorPage } from "@/admin/pages/AdminProjectEditorPage";
+import { cmsQueryKeys, getAdminCmsFn } from "@/backend/api/cms-server-fns";
+
+export const Route = createFileRoute("/admin/projects/$id")({
+  loader: async ({ context }) => {
+    return context.queryClient.ensureQueryData({
+      queryKey: cmsQueryKeys.adminDashboard,
+      queryFn: () => getAdminCmsFn(),
+    });
+  },
+  component: AdminProjectEditorRouteComponent,
+});
+
+function AdminProjectEditorRouteComponent() {
+  const { id } = Route.useParams();
+  return <AdminProjectEditorPage id={id} />;
+}

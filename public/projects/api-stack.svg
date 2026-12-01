@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" fill="none">
+  <rect width="1400" height="1000" fill="#000000" />
+  <rect x="64" y="64" width="1272" height="872" stroke="#2A2A2A" />
+  <rect x="128" y="210" width="320" height="140" stroke="#FFFFFF" />
+  <rect x="540" y="210" width="320" height="140" stroke="#AAAAAA" />
+  <rect x="952" y="210" width="320" height="140" stroke="#FFFFFF" />
+  <line x1="448" y1="280" x2="540" y2="280" stroke="#FFFFFF" />
+  <line x1="860" y1="280" x2="952" y2="280" stroke="#FFFFFF" />
+  <rect x="128" y="420" width="1144" height="220" stroke="#2A2A2A" fill="#090909" />
+  <text x="176" y="288" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">REACT / NEXT.JS</text>
+  <text x="588" y="288" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">NODE / EXPRESS REST</text>
+  <text x="996" y="288" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">PG / MYSQL / MONGO</text>
+  <text x="128" y="132" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">06 / SYSTEM ARCHITECTURE</text>
+  <text x="128" y="810" fill="#FFFFFF" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.6">WILLOWY INFOTECH — CALICUT</text>
+  <text x="128" y="852" fill="#AAAAAA" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400">FULL-STACK APPLICATIONS · API INTEGRATIONS · DATABASES</text>
+</svg>
