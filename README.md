@@ -4,9 +4,9 @@ Personal software developer portfolio built with TanStack Start, React 19, TypeS
 
 ## Architecture (`src/`)
 
-- `src/frontend/` — Public portfolio UI (`components/`, `data/`, `hooks/`, `pages/`)
+- `src/frontend/` — Public portfolio UI (`components/`, `data/`, `lib/`, `pages/`)
 - `src/admin/` — Protected CMS workspace (`components/`, `pages/`)
-- `src/backend/` — Validation schemas (`schemas/`), data store (`store/`), server API endpoints (`api/`), and SSR error config (`config/`)
+- `src/backend/` — Validation schemas (`schemas/`), Cloudinary CDN service (`services/`), data store (`store/`), server API endpoints (`api/`), and error config (`config/`)
 - `src/routes/` — Thin URL route table connecting TanStack Router paths to `frontend/`, `admin/`, and `backend/`
 
 ## Development
