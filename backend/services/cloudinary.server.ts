@@ -1,9 +1,11 @@
+import { readServerEnv } from "../config/env.server";
 import { cloudinaryUploadSchema, type CloudinaryUploadInput } from "../schemas/cms-types";
 
 export interface CloudinaryStatus {
   configured: boolean;
   mode: "signed" | "unsigned" | "inline";
   cloudName: string | null;
+  baseFolder: string;
 }
 
 export interface MediaUploadResult {
@@ -17,59 +19,50 @@ export interface MediaUploadResult {
   mode: CloudinaryStatus["mode"];
 }
 
-async function readLocalEnvFile(): Promise<Record<string, string>> {
-  const out: Record<string, string> = {};
-  try {
-    const fs = await import("node:fs/promises");
-    const path = await import("node:path");
-    for (const file of [".env", ".env.local"]) {
-      try {
-        const text = await fs.readFile(path.join(process.cwd(), file), "utf8");
-        for (const rawLine of text.split(/\r?\n/)) {
-          const line = rawLine.trim();
-          if (!line || line.startsWith("#")) continue;
-          const eq = line.indexOf("=");
-          if (eq <= 0) continue;
-          const k = line.slice(0, eq).trim();
-          const v = line
-            .slice(eq + 1)
-            .trim()
-            .replace(/^["']|["']$/g, "");
-          out[k] = v;
-        }
-      } catch {
-        // Optional file missing
-      }
-    }
-  } catch {
-    // Edge runtimes without node:fs
-  }
-  return out;
+function sanitizeFolderSegment(value: string): string {
+  return value
+    .replace(/[^a-zA-Z0-9/_-]/g, "")
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\/{2,}/g, "/");
 }
 
-async function readEnv(key: string): Promise<string> {
-  if (key in process.env) {
-    return (process.env[key] ?? "").trim();
+export async function resolveCloudinaryFolder(requestedFolder?: string): Promise<string> {
+  const configuredBase = sanitizeFolderSegment(
+    (await readServerEnv("CLOUDINARY_FOLDER")) || "portfolio"
+  );
+  const base = configuredBase || "portfolio";
+  const cleanedRequest = sanitizeFolderSegment(requestedFolder || "");
+
+  if (!cleanedRequest || cleanedRequest === "portfolio") {
+    return base;
   }
-  const local = await readLocalEnvFile();
-  return (local[key] ?? "").trim();
+  const subPath = cleanedRequest.startsWith("portfolio/")
+    ? cleanedRequest.slice("portfolio/".length)
+    : cleanedRequest;
+  return subPath ? `${base}/${subPath}` : base;
 }
 
 export async function getCloudinaryStatus(): Promise<CloudinaryStatus> {
-  const [cloudName, apiKey, apiSecret, uploadPreset] = await Promise.all([
-    readEnv("CLOUDINARY_CLOUD_NAME"),
-    readEnv("CLOUDINARY_API_KEY"),
-    readEnv("CLOUDINARY_API_SECRET"),
-    readEnv("CLOUDINARY_UPLOAD_PRESET"),
+  const [cloudName, apiKey, apiSecret, uploadPreset, baseFolder] = await Promise.all([
+    readServerEnv("CLOUDINARY_CLOUD_NAME"),
+    readServerEnv("CLOUDINARY_API_KEY"),
+    readServerEnv("CLOUDINARY_API_SECRET"),
+    readServerEnv("CLOUDINARY_UPLOAD_PRESET"),
+    resolveCloudinaryFolder(),
   ]);
 
   if (cloudName && apiKey && apiSecret) {
-    return { configured: true, mode: "signed", cloudName };
+    return { configured: true, mode: "signed", cloudName, baseFolder };
   }
   if (cloudName && uploadPreset) {
-    return { configured: true, mode: "unsigned", cloudName };
+    return { configured: true, mode: "unsigned", cloudName, baseFolder };
   }
-  return { configured: false, mode: "inline", cloudName: cloudName || null };
+  return {
+    configured: false,
+    mode: "inline",
+    cloudName: cloudName || null,
+    baseFolder,
+  };
 }
 
 export function toCloudinaryTransformedUrl(url: string, width?: number): string {
@@ -119,7 +112,7 @@ export async function uploadMediaAsset(
     throw new Error("Image exceeds 8MB limit.");
   }
 
-  const folder = (input.folder || "portfolio").replace(/[^a-zA-Z0-9/_-]/g, "");
+  const folder = await resolveCloudinaryFolder(input.folder);
 
   if (!status.configured || !status.cloudName) {
     return {
@@ -143,8 +136,8 @@ export async function uploadMediaAsset(
   body.append("folder", folder);
 
   if (status.mode === "signed") {
-    const apiKey = await readEnv("CLOUDINARY_API_KEY");
-    const apiSecret = await readEnv("CLOUDINARY_API_SECRET");
+    const apiKey = await readServerEnv("CLOUDINARY_API_KEY");
+    const apiSecret = await readServerEnv("CLOUDINARY_API_SECRET");
     const timestamp = String(Math.floor(Date.now() / 1000));
     const signature = await signCloudinaryParams(
       { folder, timestamp },
@@ -154,7 +147,7 @@ export async function uploadMediaAsset(
     body.append("timestamp", timestamp);
     body.append("signature", signature);
   } else {
-    body.append("upload_preset", await readEnv("CLOUDINARY_UPLOAD_PRESET"));
+    body.append("upload_preset", await readServerEnv("CLOUDINARY_UPLOAD_PRESET"));
   }
 
   const response = await fetch(endpoint, {

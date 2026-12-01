@@ -4,18 +4,34 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminLoginFn,
   cmsQueryKeys,
-  getAdminSessionFn } from "@backend/api/cms-server-fns";
+  getAdminSessionFn,
+  type AdminAuthMode,
+} from "@backend/api/cms-server-fns";
 
-export function AdminLoginPage() {
+export interface AdminLoginSessionInfo {
+  authenticated: boolean;
+  email: string | null;
+  defaultEmail?: string;
+  authMode: AdminAuthMode;
+}
+
+export function AdminLoginPage({
+  initialSession,
+}: {
+  initialSession?: AdminLoginSessionInfo;
+}) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data: sessionInfo } = useQuery({
     queryKey: cmsQueryKeys.adminSession,
     queryFn: () => getAdminSessionFn(),
+    initialData: initialSession,
   });
 
-  const [email, setEmail] = useState("contact@mjasil.vercel.app");
+  const [email, setEmail] = useState(
+    initialSession?.defaultEmail || "contact@mjasil.vercel.app"
+  );
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -36,6 +52,7 @@ export function AdminLoginPage() {
   });
 
   const isPasswordRequired = sessionInfo?.authMode === "password";
+  const isUnconfiguredProd = sessionInfo?.authMode === "unconfigured";
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[var(--asa-black)] p-6 text-[var(--asa-white)]">
@@ -57,9 +74,11 @@ export function AdminLoginPage() {
             Mohamed Jasil — Content Management
           </h1>
           <p className="mt-2 text-xs text-[var(--asa-gray)]">
-            {isPasswordRequired
-              ? "Enter your studio credentials to manage projects, archive lore, editorial pages, and inquiries."
-              : "Running in Local Studio Mode (ASA_ADMIN_PASSWORD not set). Sign in with your studio email to test the CMS."}
+            {isUnconfiguredProd
+              ? "Production authentication is locked until ASA_ADMIN_PASSWORD and ASA_SESSION_SECRET are configured in your production environment."
+              : isPasswordRequired
+                ? "Enter your studio credentials to manage projects, archive lore, editorial pages, and inquiries."
+                : "Running in Local Studio Mode (ASA_ADMIN_PASSWORD not set). Sign in with your studio email to test the CMS."}
           </p>
         </div>
 
@@ -71,9 +90,10 @@ export function AdminLoginPage() {
             loginMutation.mutate();
           }}
         >
-          {error && (
+          {(error || isUnconfiguredProd) && (
             <p className="border border-destructive p-2 text-xs text-destructive">
-              {error}
+              {error ||
+                "Missing ASA_ADMIN_PASSWORD in .env.production or hosting environment settings."}
             </p>
           )}
 
@@ -90,18 +110,19 @@ export function AdminLoginPage() {
             />
           </label>
 
-          {isPasswordRequired && (
+          {(isPasswordRequired || isUnconfiguredProd) && (
             <label className="block">
               <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
                 Password
               </span>
               <input
                 type="password"
-                required
+                required={isPasswordRequired}
+                disabled={isUnconfiguredProd}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs text-[var(--asa-white)] focus:border-[var(--asa-white)] focus:outline-none"
+                className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs text-[var(--asa-white)] focus:border-[var(--asa-white)] focus:outline-none disabled:opacity-40"
               />
             </label>
           )}
@@ -109,15 +130,17 @@ export function AdminLoginPage() {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={loginMutation.isPending}
+              disabled={loginMutation.isPending || isUnconfiguredProd}
               className="btn-bracket"
             >
               <span>
                 {loginMutation.isPending
                   ? "Signing in..."
-                  : isPasswordRequired
-                    ? "Enter studio"
-                    : "Enter local studio"}
+                  : isUnconfiguredProd
+                    ? "Env config required"
+                    : isPasswordRequired
+                      ? "Enter studio"
+                      : "Enter local studio"}
               </span>
             </button>
           </div>

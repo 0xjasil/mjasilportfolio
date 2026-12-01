@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { getRequestProtocol, useSession } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { isProductionMode, readServerEnv } from "../config/env.server";
 import {
   cloudinaryUploadSchema,
   cmsLoreCardSchema,
@@ -20,6 +21,7 @@ import {
   getAdminSnapshot,
   getProjectBySlug,
   getPublicSnapshot,
+  getStorageStatus,
   reorderLoreCards,
   reorderProjects,
   resetCmsDatabase,
@@ -35,8 +37,10 @@ interface AdminSessionData {
   email?: string;
 }
 
-function getSessionSecret(): string {
-  const envSecret = process.env["ASA_SESSION_SECRET"];
+export type AdminAuthMode = "password" | "studio-preview" | "unconfigured";
+
+async function getSessionSecret(): Promise<string> {
+  const envSecret = await readServerEnv("ASA_SESSION_SECRET");
   if (envSecret && envSecret.length >= 32) return envSecret;
   if (!globalThis.__asaSessionSecret) {
     globalThis.__asaSessionSecret = `${crypto.randomUUID()}-${crypto.randomUUID()}`;
@@ -44,18 +48,30 @@ function getSessionSecret(): string {
   return globalThis.__asaSessionSecret;
 }
 
+function isHttpsRequest(isProd: boolean): boolean {
+  try {
+    return getRequestProtocol() === "https";
+  } catch {
+    return isProd;
+  }
+}
+
 async function getAdminSession() {
+  const [password, isProd] = await Promise.all([
+    getSessionSecret(),
+    isProductionMode(),
+  ]);
   // TanStack Start server helper happens to share the `use*` naming prefix.
   // eslint-disable-next-line react-hooks/rules-of-hooks
   return useSession<AdminSessionData>({
     name: "asa_admin_session",
-    password: getSessionSecret(),
+    password,
     maxAge: 60 * 60 * 24 * 7,
     cookie: {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      secure: process.env["NODE_ENV"] === "production",
+      secure: isHttpsRequest(isProd),
     },
   });
 }
@@ -75,6 +91,7 @@ export const cmsQueryKeys = {
   adminSession: ["cms", "admin-session"] as const,
   adminDashboard: ["cms", "admin-all"] as const,
   mediaStatus: ["cms", "media-status"] as const,
+  systemStatus: ["cms", "system-status"] as const,
 };
 
 // ---------------------------------------------------------------------------
@@ -116,12 +133,22 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
 
 export const getAdminSessionFn = createServerFn({ method: "GET" }).handler(
   async () => {
-    const session = await getAdminSession();
-    const passwordConfigured = Boolean(process.env["ASA_ADMIN_PASSWORD"]?.trim());
+    const [session, configuredPassword, isProd, defaultEmail] = await Promise.all([
+      getAdminSession(),
+      readServerEnv("ASA_ADMIN_PASSWORD"),
+      isProductionMode(),
+      readServerEnv("ADMIN_EMAIL"),
+    ]);
+    const authMode: AdminAuthMode = configuredPassword
+      ? "password"
+      : isProd
+        ? "unconfigured"
+        : "studio-preview";
     return {
       authenticated: !!session.data.authenticated,
       email: session.data.email ?? null,
-      authMode: passwordConfigured ? ("password" as const) : ("studio-preview" as const),
+      defaultEmail: defaultEmail || "contact@mjasil.vercel.app",
+      authMode,
     };
   }
 );
@@ -134,12 +161,16 @@ export const adminLoginFn = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data }) => {
-    const configuredPassword = process.env["ASA_ADMIN_PASSWORD"]?.trim();
+    const [configuredPassword, isProd, defaultEmail] = await Promise.all([
+      readServerEnv("ASA_ADMIN_PASSWORD"),
+      isProductionMode(),
+      readServerEnv("ADMIN_EMAIL"),
+    ]);
     if (configuredPassword) {
       if (data.password !== configuredPassword) {
         return { ok: false, error: "Invalid studio password." };
       }
-    } else if (process.env["NODE_ENV"] === "production") {
+    } else if (isProd) {
       return {
         ok: false,
         error: "ASA_ADMIN_PASSWORD secret is not configured for production.",
@@ -147,12 +178,13 @@ export const adminLoginFn = createServerFn({ method: "POST" })
     }
 
     const session = await getAdminSession();
+    const resolvedEmail = data.email || defaultEmail || "contact@mjasil.vercel.app";
     await session.update({
       authenticated: true,
-      email: data.email || "contact@mjasil.vercel.app",
+      email: resolvedEmail,
     });
 
-    return { ok: true, email: data.email || "contact@mjasil.vercel.app" };
+    return { ok: true, email: resolvedEmail };
   });
 
 export const adminLogoutFn = createServerFn({ method: "POST" }).handler(
@@ -275,6 +307,35 @@ export const getMediaConfigFn = createServerFn({ method: "GET" }).handler(
   async () => {
     await requireAdminAuth();
     return getCloudinaryStatus();
+  }
+);
+
+export const getSystemStatusFn = createServerFn({ method: "GET" }).handler(
+  async () => {
+    await requireAdminAuth();
+    const [
+      isProd,
+      adminPassword,
+      sessionSecret,
+      siteUrl,
+      cloudinary,
+      storage,
+    ] = await Promise.all([
+      isProductionMode(),
+      readServerEnv("ASA_ADMIN_PASSWORD"),
+      readServerEnv("ASA_SESSION_SECRET"),
+      readServerEnv("SITE_URL"),
+      getCloudinaryStatus(),
+      getStorageStatus(),
+    ]);
+    return {
+      environment: isProd ? ("production" as const) : ("development" as const),
+      adminPasswordConfigured: Boolean(adminPassword),
+      sessionSecretConfigured: sessionSecret.length >= 32,
+      siteUrl: siteUrl || "https://mjasil.vercel.app",
+      cloudinary,
+      storage,
+    };
   }
 );
 

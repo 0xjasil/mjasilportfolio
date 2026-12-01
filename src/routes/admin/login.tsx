@@ -3,7 +3,7 @@ import { AdminLoginPage } from "@admin/pages/AdminLoginPage";
 import { buildPageHead } from "@frontend/lib/seo";
 
 export const Route = createFileRoute("/admin/login")({
-  component: AdminLoginPage,
+  component: AdminLoginRoute,
   head: () =>
     buildPageHead({
       title: "Sign in — Mohamed Jasil Portfolio CMS",
@@ -11,3 +11,8 @@ export const Route = createFileRoute("/admin/login")({
       noindex: true,
     }),
 });
+
+function AdminLoginRoute() {
+  const { adminSession } = Route.useRouteContext();
+  return <AdminLoginPage initialSession={adminSession} />;
+}

@@ -141,7 +141,13 @@ export function CloudinaryUploadField({
             <span>{label}</span>
             <span className="font-mono text-[10px]">
               {mediaConfig?.configured
-                ? `Cloudinary CDN (${mediaConfig.cloudName})`
+                ? `Cloudinary CDN (${mediaConfig.cloudName} · ${
+                    folder.startsWith("portfolio/")
+                      ? `${mediaConfig.baseFolder}/${folder.slice("portfolio/".length)}`
+                      : folder === "portfolio"
+                        ? mediaConfig.baseFolder
+                        : `${mediaConfig.baseFolder}/${folder}`
+                  })`
                 : "Inline fallback (no CDN env)"}
             </span>
           </span>

@@ -18,9 +18,15 @@ import {
 } from "@backend/schemas/cms-types";
 import {
   getCloudinaryStatus,
+  resolveCloudinaryFolder,
   toCloudinaryTransformedUrl,
   uploadMediaAsset,
 } from "@backend/services/cloudinary.server";
+import {
+  isProductionMode,
+  readServerEnv,
+  runWithRuntimeEnv,
+} from "@backend/config/env.server";
 import { optimizeCdnImage } from "@frontend/lib/cdn";
 import { buildPageHead, buildPortfolioJsonLd } from "@frontend/lib/seo";
 
@@ -201,5 +207,35 @@ describe("CMS store CRUD", () => {
     const adminSnap = await getAdminSnapshot();
     const found = adminSnap.inquiries.find((i) => i.id === created.id);
     expect(found?.status).toBe("reviewed");
+  });
+
+  it("resolves Cloudinary base folders and runtime env bindings", async () => {
+    vi.stubEnv("CLOUDINARY_FOLDER", "mjasil-portfolio");
+    try {
+      expect(await resolveCloudinaryFolder("portfolio/projects")).toBe(
+        "mjasil-portfolio/projects"
+      );
+      expect(await resolveCloudinaryFolder("portfolio")).toBe(
+        "mjasil-portfolio"
+      );
+      expect(await resolveCloudinaryFolder("gallery")).toBe(
+        "mjasil-portfolio/gallery"
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    const fromBindings = await runWithRuntimeEnv(
+      { RUNTIME_ONLY_FLAG: "enabled" },
+      () => readServerEnv("RUNTIME_ONLY_FLAG")
+    );
+    expect(fromBindings).toBe("enabled");
+
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      expect(await isProductionMode()).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -9,6 +9,7 @@ import {
   cmsQueryKeys,
   getAdminCmsFn,
   getMediaConfigFn,
+  getSystemStatusFn,
   resetCmsSeedFn,
 } from "@backend/api/cms-server-fns";
 
@@ -21,6 +22,11 @@ export function AdminDashboardPage() {
   const { data: mediaConfig } = useQuery({
     queryKey: cmsQueryKeys.mediaStatus,
     queryFn: () => getMediaConfigFn(),
+    staleTime: 60_000,
+  });
+  const { data: systemStatus } = useQuery({
+    queryKey: cmsQueryKeys.systemStatus,
+    queryFn: () => getSystemStatusFn(),
     staleTime: 60_000,
   });
 
@@ -51,7 +57,7 @@ export function AdminDashboardPage() {
           <p className="mt-1 font-mono text-[10px] uppercase text-[var(--asa-gray)]">
             Media CDN:{" "}
             {mediaConfig?.configured
-              ? `Cloudinary (${mediaConfig.cloudName} · ${mediaConfig.mode})`
+              ? `Cloudinary (${mediaConfig.cloudName} · ${mediaConfig.mode} · folder: ${mediaConfig.baseFolder}/)`
               : "Inline Fallback (set CLOUDINARY_* in .env for CDN)"}
           </p>
         </div>
@@ -221,6 +227,52 @@ export function AdminDashboardPage() {
           )}
         </section>
       </div>
+
+      {/* Production Environment & Storage Status */}
+      {systemStatus && (
+        <section className="border border-[var(--asa-dim)] bg-[var(--asa-faint)] p-5">
+          <h2 className="mb-4 text-xs font-bold uppercase">
+            Environment &amp; Folder Readiness
+          </h2>
+          <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <div className="border border-[var(--asa-dim)] bg-[var(--asa-black)] p-3">
+              <p className="text-[10px] uppercase text-[var(--asa-gray)]">
+                Runtime Mode
+              </p>
+              <p className="mt-1 font-mono uppercase">{systemStatus.environment}</p>
+            </div>
+            <div className="border border-[var(--asa-dim)] bg-[var(--asa-black)] p-3">
+              <p className="text-[10px] uppercase text-[var(--asa-gray)]">
+                Admin Auth &amp; Session
+              </p>
+              <p className="mt-1 font-mono">
+                {systemStatus.adminPasswordConfigured &&
+                systemStatus.sessionSecretConfigured
+                  ? "Password + 32+ Secret ✓"
+                  : systemStatus.adminPasswordConfigured
+                    ? "Password OK · Ephemeral Secret"
+                    : "Unconfigured"}
+              </p>
+            </div>
+            <div className="border border-[var(--asa-dim)] bg-[var(--asa-black)] p-3">
+              <p className="text-[10px] uppercase text-[var(--asa-gray)]">
+                Cloudinary Folder
+              </p>
+              <p className="mt-1 font-mono">
+                {systemStatus.cloudinary.baseFolder}/*
+              </p>
+            </div>
+            <div className="border border-[var(--asa-dim)] bg-[var(--asa-black)] p-3">
+              <p className="text-[10px] uppercase text-[var(--asa-gray)]">
+                CMS Data Store
+              </p>
+              <p className="mt-1 font-mono">
+                {systemStatus.storage.mode} ({systemStatus.storage.dirLabel})
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { readServerEnv } from "../config/env.server";
 import {
   ASA_ABOUT_SECTIONS,
   ASA_CONTACT_DATA,
@@ -21,6 +22,7 @@ declare global {
   var __asaCmsDb: CmsDatabase | undefined;
   var __asaCmsSeedVersion: string | undefined;
   var __asaSessionSecret: string | undefined;
+  var __asaStorageMode: "filesystem" | "memory" | undefined;
 }
 
 export function createSeedDatabase(): CmsDatabase {
@@ -105,13 +107,47 @@ export function createSeedDatabase(): CmsDatabase {
   };
 }
 
+async function resolveDataDirConfig(): Promise<{
+  dirPath: string;
+  dirLabel: string;
+}> {
+  const configured = (await readServerEnv("CMS_DATA_DIR")) || ".data";
+  const path = await import("node:path");
+  const dirPath = path.isAbsolute(configured)
+    ? configured
+    : path.join(process.cwd(), configured);
+  return { dirPath, dirLabel: configured };
+}
+
+export async function getStorageStatus(): Promise<{
+  mode: "filesystem" | "memory";
+  dirLabel: string;
+}> {
+  const configured = (await readServerEnv("CMS_DATA_DIR")) || ".data";
+  if (globalThis.__asaStorageMode) {
+    return { mode: globalThis.__asaStorageMode, dirLabel: configured };
+  }
+  try {
+    const fs = await import("node:fs/promises");
+    const { dirPath, dirLabel } = await resolveDataDirConfig();
+    await fs.mkdir(dirPath, { recursive: true });
+    globalThis.__asaStorageMode = "filesystem";
+    return { mode: "filesystem", dirLabel };
+  } catch {
+    globalThis.__asaStorageMode = "memory";
+    return { mode: "memory", dirLabel: configured };
+  }
+}
+
 async function readDiskDb(): Promise<CmsDatabase | null> {
   try {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const dbPath = path.join(process.cwd(), ".data", "asa-cms.json");
+    const { dirPath } = await resolveDataDirConfig();
+    const dbPath = path.join(dirPath, "asa-cms.json");
     const raw = await fs.readFile(dbPath, "utf8");
     const parsed = cmsDatabaseSchema.safeParse(JSON.parse(raw));
+    globalThis.__asaStorageMode = "filesystem";
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
@@ -122,15 +158,17 @@ async function writeDiskDb(db: CmsDatabase): Promise<void> {
   try {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const dir = path.join(process.cwd(), ".data");
-    await fs.mkdir(dir, { recursive: true });
+    const { dirPath } = await resolveDataDirConfig();
+    await fs.mkdir(dirPath, { recursive: true });
     await fs.writeFile(
-      path.join(dir, "asa-cms.json"),
+      path.join(dirPath, "asa-cms.json"),
       JSON.stringify(db, null, 2),
       "utf8"
     );
+    globalThis.__asaStorageMode = "filesystem";
   } catch {
     // Edge runtimes (e.g. Cloudflare Workers) have no writable filesystem; keep in-memory store
+    globalThis.__asaStorageMode = "memory";
   }
 }
 

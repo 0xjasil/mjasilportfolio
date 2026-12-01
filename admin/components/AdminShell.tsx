@@ -7,13 +7,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   adminLogoutFn,
   cmsQueryKeys,
+  type AdminAuthMode,
 } from "@backend/api/cms-server-fns";
 
 interface AdminShellProps {
   adminSession: {
     authenticated: boolean;
     email?: string | null;
-    authMode: "password" | "studio-preview";
+    authMode: AdminAuthMode;
   };
 }
 
@@ -49,7 +50,9 @@ export function AdminShell({ adminSession }: AdminShellProps) {
           <span className="hidden border border-[var(--asa-dim)] px-2 py-0.5 text-[10px] uppercase text-[var(--asa-gray)] sm:inline-block">
             {adminSession.authMode === "password"
               ? "Password Protected"
-              : "Local Studio Mode"}
+              : adminSession.authMode === "unconfigured"
+                ? "Production Setup Required"
+                : "Local Studio Mode"}
           </span>
         </div>
 
