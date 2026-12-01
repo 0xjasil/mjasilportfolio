@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Link,
   useLocation,
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { cmsQueryKeys, getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
 
 export function NotFoundView() {
   return (
@@ -108,29 +110,30 @@ export function PublicNav() {
 }
 
 export function PublicFooter() {
+  const { data } = useQuery({
+    queryKey: cmsQueryKeys.publicBootstrap,
+    queryFn: () => getPortfolioBootstrapFn(),
+    staleTime: 60_000,
+  });
+
+  const name = data?.siteContent.home.name || "Mohamed Jasil";
+  const githubUrl = data?.siteContent.contact.githubUrl || "https://github.com/0xjasil";
+  const linkedinUrl =
+    data?.siteContent.contact.linkedinUrl || "https://linkedin.com/in/mjasil";
+  const portfolioUrl =
+    data?.siteContent.contact.portfolioUrl || "https://mjasilof.vercel.app";
+
   return (
     <footer className="asa-site-footer">
-      <span>© Mohamed Jasil. All rights reserved.</span>
-      <a
-        href="https://github.com/0xjasil"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <span>© {name}. All rights reserved.</span>
+      <a href={githubUrl} target="_blank" rel="noopener noreferrer">
         GitHub
       </a>
-      <a
-        href="https://linkedin.com/in/mjasil"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
         LinkedIn
       </a>
-      <a
-        href="https://mjasilof.vercel.app"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        mjasilof.vercel.app
+      <a href={portfolioUrl} target="_blank" rel="noopener noreferrer">
+        {portfolioUrl.replace(/^https?:\/\//, "")}
       </a>
       <Link to="/admin">CMS Admin</Link>
     </footer>

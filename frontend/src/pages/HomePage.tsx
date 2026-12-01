@@ -441,7 +441,7 @@ export function HomePage() {
             <img src={homeContent.logo} alt="Mohamed Jasil" />
           </Link>
           <div className="asa-hero-stack">
-            <span className="asa-hero-name">Mohamed Jasil</span>
+            <span className="asa-hero-name">{homeContent.name || "Mohamed Jasil"}</span>
             <TaglineWords
               lines={[homeContent.taglineLine1, homeContent.taglineLine2]}
               revealed={taglineRevealed}

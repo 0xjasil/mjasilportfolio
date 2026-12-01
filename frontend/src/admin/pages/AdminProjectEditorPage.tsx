@@ -139,6 +139,22 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
     const safeSlug = slugify(base.slug) || slugify(base.client) || base.id;
     const coverImage = base.image.trim();
 
+    const nonStillsSlides = base.details.slides.filter(
+      (sl) => sl.type !== "stills"
+    );
+    const nextSlides = stillsList.length
+      ? [
+          ...nonStillsSlides,
+          {
+            type: "stills" as const,
+            images: stillsList.map((src, idx) => ({
+              src,
+              alt: `${base.client || "Project"} still ${idx + 1}`,
+            })),
+          },
+        ]
+      : nonStillsSlides;
+
     return {
       ...base,
       slug: safeSlug,
@@ -157,6 +173,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
         : null,
       details: {
         ...base.details,
+        slides: nextSlides,
         services: servicesList.length ? [servicesList] : [],
         credits: creditsGroups,
         stills: stillsList.length ? stillsList : undefined,

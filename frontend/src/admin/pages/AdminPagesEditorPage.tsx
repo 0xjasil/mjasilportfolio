@@ -20,6 +20,11 @@ export function AdminPagesEditorPage() {
   });
 
   const [site, setSite] = useState<CmsSiteContent>(() => data.siteContent);
+  const [skillsText, setSkillsText] = useState(() =>
+    (data.siteContent.skills ?? [])
+      .map((s) => `${s.category} | ${s.technologies}`)
+      .join("\n")
+  );
   const [servicesText, setServicesText] = useState(() =>
     data.siteContent.contact.services.join("\n")
   );
@@ -62,8 +67,20 @@ export function AdminPagesEditorPage() {
       })
       .filter((t) => t.role && t.name);
 
+    const skills = skillsText
+      .split("\n")
+      .map((line) => {
+        const [category, ...rest] = line.split("|");
+        return {
+          category: (category ?? "").trim(),
+          technologies: rest.join("|").trim(),
+        };
+      })
+      .filter((s) => s.category && s.technologies);
+
     saveMutation.mutate({
       ...site,
+      skills,
       contact: {
         ...site.contact,
         services,
@@ -143,6 +160,23 @@ export function AdminPagesEditorPage() {
             />
           </label>
         </div>
+
+        <label className="block">
+          <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+            Developer / Brand Name
+          </span>
+          <input
+            required
+            value={site.home.name}
+            onChange={(e) =>
+              setSite({
+                ...site,
+                home: { ...site.home, name: e.target.value },
+              })
+            }
+            className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs focus:border-[var(--asa-white)] focus:outline-none"
+          />
+        </label>
 
         <label className="block">
           <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
@@ -384,6 +418,142 @@ export function AdminPagesEditorPage() {
             />
           </label>
         </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Contact Headline
+            </span>
+            <input
+              required
+              value={site.contact.headline}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, headline: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Contact Subline
+            </span>
+            <input
+              required
+              value={site.contact.subline}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, subline: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Experience Summary
+            </span>
+            <input
+              required
+              value={site.contact.experienceSummary}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: {
+                    ...site.contact,
+                    experienceSummary: e.target.value,
+                  },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Location
+            </span>
+            <input
+              required
+              value={site.contact.location}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, location: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              GitHub URL
+            </span>
+            <input
+              required
+              value={site.contact.githubUrl}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, githubUrl: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              LinkedIn URL
+            </span>
+            <input
+              required
+              value={site.contact.linkedinUrl}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, linkedinUrl: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Portfolio URL
+            </span>
+            <input
+              required
+              value={site.contact.portfolioUrl}
+              onChange={(e) =>
+                setSite({
+                  ...site,
+                  contact: { ...site.contact, portfolioUrl: e.target.value },
+                })
+              }
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+            About Skills Matrix (Category | Technologies, one per line)
+          </span>
+          <textarea
+            rows={5}
+            value={skillsText}
+            onChange={(e) => setSkillsText(e.target.value)}
+            className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs"
+          />
+        </label>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">

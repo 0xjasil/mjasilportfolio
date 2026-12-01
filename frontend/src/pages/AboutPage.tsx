@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TagPill, TaglineWords } from "@frontend/components/Motion";
-import { PORTFOLIO_PROFILE } from "@frontend/data/portfolio-data";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
@@ -13,7 +12,7 @@ export function AboutPage() {
     queryFn: () => getPortfolioBootstrapFn(),
   });
 
-  const { home, aboutSections } = data.siteContent;
+  const { home, aboutSections, skills } = data.siteContent;
 
   const taglineRef = useRef<HTMLDivElement>(null);
   const [taglineIn, setTaglineIn] = useState(false);
@@ -74,7 +73,7 @@ export function AboutPage() {
             <img src={home.logo} alt="Mohamed Jasil" />
           </Link>
           <div ref={taglineRef} className="asa-hero-stack">
-            <span className="asa-hero-name">{PORTFOLIO_PROFILE.name}</span>
+            <span className="asa-hero-name">{home.name || "Mohamed Jasil"}</span>
             <TaglineWords
               lines={[home.taglineLine1, home.taglineLine2]}
               revealed={taglineIn}
@@ -180,7 +179,7 @@ export function AboutPage() {
           </p>
 
           <div className="border-t border-[var(--asa-dim)]">
-            {PORTFOLIO_PROFILE.skills.map((row) => (
+            {skills.map((row) => (
               <div
                 key={row.category}
                 className="grid grid-cols-1 gap-2 border-b border-[var(--asa-dim)] py-4 sm:grid-cols-[180px_1fr]"

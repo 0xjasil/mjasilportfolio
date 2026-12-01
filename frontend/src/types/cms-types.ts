@@ -85,8 +85,41 @@ export const aboutSectionSchema = z.object({
   items: z.array(aboutPillarSchema).nullable(),
 });
 
+export const skillGroupSchema = z.object({
+  category: z.string(),
+  technologies: z.string(),
+});
+
+export const DEFAULT_SKILLS = [
+  {
+    category: "Frontend",
+    technologies: "React, Next.js, Vite, JavaScript, TypeScript",
+  },
+  {
+    category: "Backend",
+    technologies: "Node.js, Express.js, REST APIs",
+  },
+  {
+    category: "Database",
+    technologies: "MongoDB, MySQL, PostgreSQL",
+  },
+  {
+    category: "Styling",
+    technologies: "Tailwind CSS, Material UI",
+  },
+  {
+    category: "Tools",
+    technologies: "Git, GitHub, Postman",
+  },
+  {
+    category: "Other",
+    technologies: "AI Tools, AI Video Creation",
+  },
+];
+
 export const cmsSiteContentSchema = z.object({
   home: z.object({
+    name: z.string().min(1).default("Mohamed Jasil"),
     logo: z.string().min(1),
     taglineLine1: z.string().min(1),
     taglineLine2: z.string().min(1),
@@ -96,7 +129,19 @@ export const cmsSiteContentSchema = z.object({
     description: z.string().min(1),
   }),
   aboutSections: z.array(aboutSectionSchema),
+  skills: z.array(skillGroupSchema).default(DEFAULT_SKILLS),
   contact: z.object({
+    headline: z.string().default("Have an idea or project in mind?"),
+    subline: z
+      .string()
+      .default("Let's connect and build something meaningful together."),
+    experienceSummary: z
+      .string()
+      .default("Software Developer · Willowy Infotech"),
+    location: z.string().default("Calicut, Kerala, India"),
+    githubUrl: z.string().default("https://github.com/0xjasil"),
+    linkedinUrl: z.string().default("https://linkedin.com/in/mjasil"),
+    portfolioUrl: z.string().default("https://mjasilof.vercel.app"),
     email: z.string().email(),
     phone: z.string().min(1),
     phoneHref: z.string().min(1),

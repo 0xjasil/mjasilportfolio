@@ -5,11 +5,13 @@ import {
   ASA_CONTACT_DATA,
   ASA_HOME_CONTENT,
   ASA_LORE_CARDS,
+  ASA_SKILLS,
   ASA_WORK,
 } from "../data/seed-data.js";
 import { getPrismaClient } from "../db/prisma.server.js";
 import {
   cmsDatabaseSchema,
+  cmsSiteContentSchema,
   type CmsDatabase,
   type CmsInquiry,
   type CmsLoreCard,
@@ -94,7 +96,15 @@ export function createSeedDatabase(): CmsDatabase {
         parts: s.parts.map((part) => ({ ...part })),
         items: s.items ? s.items.map((it) => ({ ...it })) : null,
       })),
+      skills: ASA_SKILLS.map((sk) => ({ ...sk })),
       contact: {
+        headline: ASA_CONTACT_DATA.headline,
+        subline: ASA_CONTACT_DATA.subline,
+        experienceSummary: ASA_CONTACT_DATA.experienceSummary,
+        location: ASA_CONTACT_DATA.location,
+        githubUrl: ASA_CONTACT_DATA.githubUrl,
+        linkedinUrl: ASA_CONTACT_DATA.linkedinUrl,
+        portfolioUrl: ASA_CONTACT_DATA.portfolioUrl,
         email: ASA_CONTACT_DATA.email,
         phone: ASA_CONTACT_DATA.phone,
         phoneHref: ASA_CONTACT_DATA.phoneHref,
@@ -187,7 +197,10 @@ async function ensurePrismaSeeded(
         seo: seed.siteContent.seo as unknown as Prisma.InputJsonValue,
         aboutSections: seed.siteContent
           .aboutSections as unknown as Prisma.InputJsonValue,
-        contact: seed.siteContent.contact as unknown as Prisma.InputJsonValue,
+        contact: {
+          ...seed.siteContent.contact,
+          skills: seed.siteContent.skills,
+        } as unknown as Prisma.InputJsonValue,
       },
       update: forceReset
         ? {
@@ -195,7 +208,10 @@ async function ensurePrismaSeeded(
             seo: seed.siteContent.seo as unknown as Prisma.InputJsonValue,
             aboutSections: seed.siteContent
               .aboutSections as unknown as Prisma.InputJsonValue,
-            contact: seed.siteContent.contact as unknown as Prisma.InputJsonValue,
+            contact: {
+              ...seed.siteContent.contact,
+              skills: seed.siteContent.skills,
+            } as unknown as Prisma.InputJsonValue,
           }
         : {},
     });
@@ -242,13 +258,15 @@ async function readPrismaDb(prisma: PrismaClient): Promise<CmsDatabase> {
       sortOrder: c.sortOrder,
     })),
     siteContent: siteRow
-      ? {
-          home: siteRow.home as CmsSiteContent["home"],
-          seo: siteRow.seo as CmsSiteContent["seo"],
-          aboutSections:
-            siteRow.aboutSections as CmsSiteContent["aboutSections"],
-          contact: siteRow.contact as CmsSiteContent["contact"],
-        }
+      ? cmsSiteContentSchema.parse({
+          home: siteRow.home,
+          seo: siteRow.seo,
+          aboutSections: siteRow.aboutSections,
+          skills:
+            (siteRow.contact as { skills?: unknown } | null)?.skills ??
+            ASA_SKILLS,
+          contact: siteRow.contact,
+        })
       : fallbackSite,
     inquiries: inquiryRows.map((inq) => ({
       id: inq.id,
@@ -724,14 +742,20 @@ export async function updateSiteContent(
         seo: siteContent.seo as unknown as Prisma.InputJsonValue,
         aboutSections:
           siteContent.aboutSections as unknown as Prisma.InputJsonValue,
-        contact: siteContent.contact as unknown as Prisma.InputJsonValue,
+        contact: {
+          ...siteContent.contact,
+          skills: siteContent.skills,
+        } as unknown as Prisma.InputJsonValue,
       },
       update: {
         home: siteContent.home as unknown as Prisma.InputJsonValue,
         seo: siteContent.seo as unknown as Prisma.InputJsonValue,
         aboutSections:
           siteContent.aboutSections as unknown as Prisma.InputJsonValue,
-        contact: siteContent.contact as unknown as Prisma.InputJsonValue,
+        contact: {
+          ...siteContent.contact,
+          skills: siteContent.skills,
+        } as unknown as Prisma.InputJsonValue,
       },
     });
     return siteContent;

@@ -41,11 +41,39 @@ export interface SeedLoreCard {
 }
 
 export const ASA_HOME_CONTENT = {
+  name: "Mohamed Jasil",
   logo: "/jasil-portrait.png",
   taglineLine1: "I build digital experiences that matter.",
   taglineLine2:
     "Software developer building modern websites, scalable apps & AI products.",
 };
+
+export const ASA_SKILLS = [
+  {
+    category: "Frontend",
+    technologies: "React, Next.js, Vite, JavaScript, TypeScript",
+  },
+  {
+    category: "Backend",
+    technologies: "Node.js, Express.js, REST APIs",
+  },
+  {
+    category: "Database",
+    technologies: "MongoDB, MySQL, PostgreSQL",
+  },
+  {
+    category: "Styling",
+    technologies: "Tailwind CSS, Material UI",
+  },
+  {
+    category: "Tools",
+    technologies: "Git, GitHub, Postman",
+  },
+  {
+    category: "Other",
+    technologies: "AI Tools, AI Video Creation",
+  },
+];
 
 export const ASA_WORK: SeedProject[] = [
   {
@@ -95,17 +123,19 @@ export const ASA_WORK: SeedProject[] = [
   },
   {
     slug: "lms",
-    client: "Learning Management System",
+    client: "Architecture Next — LMS",
     project: "EdTech Web Platform",
     extra: "Full-Stack",
-    image: "/projects/lms.svg",
-    thumb: "/projects/lms.svg",
+    image:
+      "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+    thumb:
+      "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
     cat: ["production"],
     highlight: true,
     vimeo: null,
     details: {
       relevance:
-        "A platform designed to manage courses, students, learning materials, and educational activities.",
+        "Architecture Next — School of Internship EdTech & Learning Management platform designed to manage courses, live batches, AI-integrated design workflows, students, and enrollments.",
       services: [
         [
           "Full-Stack Development",
@@ -130,12 +160,20 @@ export const ASA_WORK: SeedProject[] = [
         {
           type: "stills",
           images: [
-            { src: "/projects/lms.svg", alt: "Learning Management System" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+              alt: "Architecture Next — LMS Courses Platform",
+            },
+            { src: "/projects/lms.svg", alt: "Learning Management System Overview" },
             { src: "/projects/api-stack.svg", alt: "LMS Backend API Flow" },
           ],
         },
       ],
-      stills: ["/projects/lms.svg", "/projects/api-stack.svg"],
+      stills: [
+        "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+        "/projects/lms.svg",
+        "/projects/api-stack.svg",
+      ],
     },
   },
   {
@@ -303,6 +341,13 @@ export const ASA_ABOUT_SECTIONS = [
 ];
 
 export const ASA_CONTACT_DATA = {
+  headline: "Have an idea or project in mind?",
+  subline: "Let's connect and build something meaningful together.",
+  experienceSummary: "Software Developer · Willowy Infotech",
+  location: "Calicut, Kerala, India",
+  githubUrl: "https://github.com/0xjasil",
+  linkedinUrl: "https://linkedin.com/in/mjasil",
+  portfolioUrl: "https://mjasilof.vercel.app",
   email: "contact@mjasil.vercel.app",
   phone: "Calicut, Kerala, India",
   phoneHref: "https://mjasilof.vercel.app",
@@ -340,10 +385,10 @@ export const ASA_LORE_CARDS: SeedLoreCard[] = [
   },
   {
     n: 2,
-    title: "Learning Management System — Course & Student Workflows",
-    src: "/projects/lms.svg",
-    w: 1600,
-    h: 1000,
+    title: "Architecture Next LMS — Courses & Student Workflows",
+    src: "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+    w: 497,
+    h: 1024,
   },
   {
     n: 3,

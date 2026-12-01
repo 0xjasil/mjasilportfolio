@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { TagPill, TaglineWords } from "@frontend/components/Motion";
-import { PORTFOLIO_PROFILE } from "@frontend/data/portfolio-data";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
@@ -110,8 +109,8 @@ export function ContactPage() {
           <div className="contact-brand-text">
             <TaglineWords
               lines={[
-                PORTFOLIO_PROFILE.contactHeadline,
-                PORTFOLIO_PROFILE.contactSubline,
+                contact.headline || "Have an idea or project in mind?",
+                contact.subline || "Let's connect and build something meaningful together.",
               ]}
               revealed={taglineIn}
             />
@@ -144,11 +143,11 @@ export function ContactPage() {
 
             <p className={`contact-tool-note rv ${noteIn ? "in" : ""}`}>
               <span className="rv-line">
-                <span>{PORTFOLIO_PROFILE.experience.role} · {PORTFOLIO_PROFILE.experience.company}</span>
+                <span>{contact.experienceSummary || "Software Developer · Willowy Infotech"}</span>
               </span>
               <span className="rv-line">
                 <span style={{ "--d": "0.045s" } as React.CSSProperties}>
-                  {PORTFOLIO_PROFILE.location}
+                  {contact.location || contact.phone}
                 </span>
               </span>
             </p>
@@ -167,33 +166,33 @@ export function ContactPage() {
             <span className="rv-line">
               <span style={{ "--d": "0.045s" } as React.CSSProperties}>
                 <a
-                  href={PORTFOLIO_PROFILE.githubUrl}
+                  href={contact.githubUrl || "https://github.com/0xjasil"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  GitHub — github.com/0xjasil
+                  GitHub — {contact.addressLine1}
                 </a>
               </span>
             </span>
             <span className="rv-line">
               <span style={{ "--d": "0.090s" } as React.CSSProperties}>
                 <a
-                  href={PORTFOLIO_PROFILE.linkedinUrl}
+                  href={contact.linkedinUrl || "https://linkedin.com/in/mjasil"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  LinkedIn — linkedin.com/in/mjasil
+                  LinkedIn — {contact.addressLine2}
                 </a>
               </span>
             </span>
             <span className="rv-line">
               <span style={{ "--d": "0.135s" } as React.CSSProperties}>
                 <a
-                  href={PORTFOLIO_PROFILE.portfolioUrl}
+                  href={contact.portfolioUrl || contact.phoneHref}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Portfolio — mjasilof.vercel.app
+                  Portfolio — {(contact.portfolioUrl || contact.phoneHref).replace(/^https?:\/\//, "")}
                 </a>
               </span>
             </span>
