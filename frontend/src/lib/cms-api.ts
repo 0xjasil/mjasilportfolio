@@ -96,6 +96,7 @@ export const cmsQueryKeys = {
 
 const API_PATH = "/api";
 const DEV_SERVER_ORIGIN = "http://127.0.0.1:3001";
+const PROD_SERVER_ORIGIN = "https://backend-psi-azure-lbawggq0ke.vercel.app";
 
 function stripTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
@@ -112,10 +113,11 @@ function readRuntimeEnv(): string {
   return (process.env["BACKEND_API_URL"] ?? "").trim();
 }
 
-/** Absolute API origin during SSR, same-origin `/api` prefix in the browser. */
+/** Resolves backend origin for SSR and browser requests across dev and Vercel production. */
 function apiUrl(path: string): string {
   const configured = stripTrailingSlash(readBuildEnv() || readRuntimeEnv());
   if (configured) return `${configured}${API_PATH}${path}`;
+  if (import.meta.env.PROD) return `${PROD_SERVER_ORIGIN}${API_PATH}${path}`;
   if (import.meta.env.SSR) return `${DEV_SERVER_ORIGIN}${API_PATH}${path}`;
   return `${API_PATH}${path}`;
 }

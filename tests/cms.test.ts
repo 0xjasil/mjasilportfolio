@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -125,23 +127,61 @@ describe("CMS types & helpers", () => {
         (m) =>
           "property" in m &&
           m.property === "og:image" &&
-          m.content === "https://mjasil.vercel.app/projects/moodest.svg"
+          m.content === "https://mjasilof.vercel.app/projects/moodest.svg"
       )
     ).toBe(true);
-    expect(head.links[0]?.href).toBe("https://mjasil.vercel.app/work");
+    expect(head.links[0]?.href).toBe("https://mjasilof.vercel.app/work");
 
     const schema = JSON.parse(buildPortfolioJsonLd()) as { "@graph": Array<{ name: string }> };
     expect(schema["@graph"].some((node) => node.name === "Mohamed Jasil")).toBe(true);
   });
+
+  it("resolves Cloudinary base folders and runtime env bindings", async () => {
+    vi.stubEnv("CLOUDINARY_FOLDER", "mjasil-portfolio");
+    try {
+      expect(await resolveCloudinaryFolder("portfolio/projects")).toBe(
+        "mjasil-portfolio/projects"
+      );
+      expect(await resolveCloudinaryFolder("portfolio")).toBe(
+        "mjasil-portfolio"
+      );
+      expect(await resolveCloudinaryFolder("gallery")).toBe(
+        "mjasil-portfolio/gallery"
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    const fromBindings = await runWithRuntimeEnv(
+      { RUNTIME_ONLY_FLAG: "enabled" },
+      () => readServerEnv("RUNTIME_ONLY_FLAG")
+    );
+    expect(fromBindings).toBe("enabled");
+
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      expect(await isProductionMode()).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
+
+const TEST_CMS_DIR = path.join(os.tmpdir(), "mjasil-cms-vitest");
 
 describe("CMS store CRUD", () => {
   beforeEach(async () => {
+    vi.stubEnv("DATABASE_URL", "");
+    vi.stubEnv("CMS_DATA_DIR", TEST_CMS_DIR);
     await resetCmsDatabase();
   });
 
   afterEach(async () => {
-    await resetCmsDatabase();
+    try {
+      await resetCmsDatabase();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("seeds public snapshot with published projects and lore cards", async () => {
@@ -207,35 +247,5 @@ describe("CMS store CRUD", () => {
     const adminSnap = await getAdminSnapshot();
     const found = adminSnap.inquiries.find((i) => i.id === created.id);
     expect(found?.status).toBe("reviewed");
-  });
-
-  it("resolves Cloudinary base folders and runtime env bindings", async () => {
-    vi.stubEnv("CLOUDINARY_FOLDER", "mjasil-portfolio");
-    try {
-      expect(await resolveCloudinaryFolder("portfolio/projects")).toBe(
-        "mjasil-portfolio/projects"
-      );
-      expect(await resolveCloudinaryFolder("portfolio")).toBe(
-        "mjasil-portfolio"
-      );
-      expect(await resolveCloudinaryFolder("gallery")).toBe(
-        "mjasil-portfolio/gallery"
-      );
-    } finally {
-      vi.unstubAllEnvs();
-    }
-
-    const fromBindings = await runWithRuntimeEnv(
-      { RUNTIME_ONLY_FLAG: "enabled" },
-      () => readServerEnv("RUNTIME_ONLY_FLAG")
-    );
-    expect(fromBindings).toBe("enabled");
-
-    vi.stubEnv("NODE_ENV", "production");
-    try {
-      expect(await isProductionMode()).toBe(true);
-    } finally {
-      vi.unstubAllEnvs();
-    }
   });
 });

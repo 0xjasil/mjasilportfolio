@@ -70,10 +70,11 @@ git push <FRONTEND_REPO_URL> frontend-only:main
 ### Environment Variables
 - **`backend/`** (`backend/.env.example`):
   - `PORT=3001`
-  - `FRONTEND_URL=https://mjasil.vercel.app`
+  - `FRONTEND_URL=https://mjasilof.vercel.app`
+  - `SITE_URL=https://mjasilof.vercel.app`
   - `ASA_ADMIN_PASSWORD`, `ASA_SESSION_SECRET` (32+ chars)
   - `DATABASE_URL` (optional PostgreSQL; omit for built-in `.data/asa-cms.json`)
   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`
 - **`frontend/`** (`frontend/.env.example`):
-  - `BACKEND_API_URL=https://your-backend-url`
-  - `VITE_API_BASE_URL=https://your-backend-url`
+  - `BACKEND_API_URL=https://backend-psi-azure-lbawggq0ke.vercel.app`
+  - `VITE_API_BASE_URL=https://backend-psi-azure-lbawggq0ke.vercel.app`

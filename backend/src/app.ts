@@ -57,13 +57,19 @@ async function applyCorsHeaders(
 
   const configuredOrigins = (await readServerEnv("FRONTEND_URL"))
     .split(",")
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
-  const siteUrl = await readServerEnv("SITE_URL");
+  const siteUrl = (await readServerEnv("SITE_URL")).replace(/\/+$/, "");
   if (siteUrl) configuredOrigins.push(siteUrl);
+  configuredOrigins.push("https://mjasilof.vercel.app");
 
-  const isLocalDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
-  if (isLocalDev || configuredOrigins.includes(origin) || configuredOrigins.includes("*")) {
+  const normalizedOrigin = origin.replace(/\/+$/, "");
+  const isLocalDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin);
+  if (
+    isLocalDev ||
+    configuredOrigins.includes(normalizedOrigin) ||
+    configuredOrigins.includes("*")
+  ) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -338,7 +344,7 @@ export async function handleRequest(
         environment: isProd ? "production" : "development",
         adminPasswordConfigured: Boolean(adminPassword),
         sessionSecretConfigured: sessionSecret.length >= 32,
-        siteUrl: siteUrl || "https://mjasil.vercel.app",
+        siteUrl: siteUrl || "https://mjasilof.vercel.app",
         cloudinary,
         storage,
       });

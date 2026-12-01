@@ -89,7 +89,7 @@ export const PORTFOLIO_PROFILE = {
   contactSubline: "Let's connect and build something meaningful together.",
   githubUrl: "https://github.com/0xjasil",
   linkedinUrl: "https://linkedin.com/in/mjasil",
-  portfolioUrl: "https://mjasil.vercel.app",
+  portfolioUrl: "https://mjasilof.vercel.app",
 };
 
 export const ASA_HOME_CONTENT = {
@@ -360,7 +360,7 @@ export const ASA_ABOUT_SECTIONS = [
 export const ASA_CONTACT_DATA = {
   email: "contact@mjasil.vercel.app",
   phone: "Calicut, Kerala, India",
-  phoneHref: "https://mjasil.vercel.app",
+  phoneHref: "https://mjasilof.vercel.app",
   addressLine1: "github.com/0xjasil",
   addressLine2: "linkedin.com/in/mjasil",
   instagram: "0xjasil",

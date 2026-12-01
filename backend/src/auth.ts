@@ -77,6 +77,31 @@ export async function readAdminSession(req: IncomingMessage): Promise<AdminSessi
   }
 }
 
+function buildSessionCookie(
+  req: IncomingMessage,
+  value: string,
+  maxAgeSeconds: number
+): string {
+  const forwardedProto = String(req.headers["x-forwarded-proto"] ?? "");
+  const isHttps = forwardedProto === "https";
+  const origin = String(req.headers.origin ?? "");
+  const host = String(req.headers.host ?? "");
+  const isCrossOriginHttps =
+    isHttps && origin.startsWith("https://") && !origin.endsWith(`://${host}`);
+
+  const attrs = [
+    `${SESSION_COOKIE_NAME}=${value}`,
+    "Path=/",
+    "HttpOnly",
+    `Max-Age=${maxAgeSeconds}`,
+    isCrossOriginHttps ? "SameSite=None" : "SameSite=Lax",
+  ];
+  if (isHttps || isCrossOriginHttps) {
+    attrs.push("Secure");
+  }
+  return attrs.join("; ");
+}
+
 export async function createSessionCookieHeader(
   req: IncomingMessage,
   email: string
@@ -93,37 +118,11 @@ export async function createSessionCookieHeader(
   const signature = signPayload(encodedPayload, secret);
   const token = `${encodedPayload}.${signature}`;
 
-  const forwardedProto = String(req.headers["x-forwarded-proto"] ?? "");
-  const isHttps = forwardedProto === "https";
-  const origin = String(req.headers.origin ?? "");
-  const host = String(req.headers.host ?? "");
-  const isCrossOriginHttps =
-    isHttps && origin.startsWith("https://") && !origin.endsWith(`://${host}`);
-
-  const attrs = [
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
-    "Path=/",
-    "HttpOnly",
-    `Max-Age=${SESSION_MAX_AGE_SECONDS}`,
-    isCrossOriginHttps ? "SameSite=None" : "SameSite=Lax",
-  ];
-  if (isHttps || isCrossOriginHttps) {
-    attrs.push("Secure");
-  }
-  return attrs.join("; ");
+  return buildSessionCookie(req, encodeURIComponent(token), SESSION_MAX_AGE_SECONDS);
 }
 
 export function clearSessionCookieHeader(req: IncomingMessage): string {
-  const isHttps = String(req.headers["x-forwarded-proto"] ?? "") === "https";
-  const attrs = [
-    `${SESSION_COOKIE_NAME}=`,
-    "Path=/",
-    "HttpOnly",
-    "Max-Age=0",
-    "SameSite=Lax",
-  ];
-  if (isHttps) attrs.push("Secure");
-  return attrs.join("; ");
+  return buildSessionCookie(req, "", 0);
 }
 
 export async function getAdminAuthMeta(): Promise<{

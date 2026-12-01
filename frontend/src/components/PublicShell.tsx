@@ -126,11 +126,11 @@ export function PublicFooter() {
         LinkedIn
       </a>
       <a
-        href="https://mjasil.vercel.app"
+        href="https://mjasilof.vercel.app"
         target="_blank"
         rel="noopener noreferrer"
       >
-        mjasil.vercel.app
+        mjasilof.vercel.app
       </a>
       <Link to="/admin">CMS Admin</Link>
     </footer>

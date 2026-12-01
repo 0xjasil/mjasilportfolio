@@ -1,7 +1,7 @@
 export const SITE_META = {
   name: "Mohamed Jasil",
   role: "Software Developer",
-  url: "https://mjasil.vercel.app",
+  url: "https://mjasilof.vercel.app",
   email: "contact@mjasil.vercel.app",
   location: "Calicut, Kerala, India",
   github: "https://github.com/0xjasil",
@@ -9,7 +9,7 @@ export const SITE_META = {
   defaultTitle: "Mohamed Jasil — Software Developer",
   defaultDescription:
     "Mohamed Jasil is a software developer based in Kerala, India, building modern websites, scalable full-stack applications, REST APIs, and AI-powered digital experiences.",
-  defaultImage: "https://mjasil.vercel.app/projects/moodest.svg",
+  defaultImage: "https://mjasilof.vercel.app/projects/moodest.svg",
   keywords:
     "Mohamed Jasil, Software Developer, Full-Stack Developer, React, Next.js, Vite, TypeScript, Node.js, Express, PostgreSQL, MongoDB, Kerala, India",
 } as const;

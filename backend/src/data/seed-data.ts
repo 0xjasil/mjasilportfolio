@@ -305,7 +305,7 @@ export const ASA_ABOUT_SECTIONS = [
 export const ASA_CONTACT_DATA = {
   email: "contact@mjasil.vercel.app",
   phone: "Calicut, Kerala, India",
-  phoneHref: "https://mjasil.vercel.app",
+  phoneHref: "https://mjasilof.vercel.app",
   addressLine1: "github.com/0xjasil",
   addressLine2: "linkedin.com/in/mjasil",
   instagram: "0xjasil",
