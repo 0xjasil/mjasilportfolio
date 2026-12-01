@@ -27,6 +27,7 @@ interface CloudinaryUploadFieldProps {
   showPreview?: boolean;
   onChange: (url: string) => void;
   onUploaded?: (result: UploadedImageMeta) => void;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -63,6 +64,7 @@ export function CloudinaryUploadField({
   showPreview = true,
   onChange,
   onUploaded,
+  onUploadingChange,
 }: CloudinaryUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -76,6 +78,9 @@ export function CloudinaryUploadField({
   });
 
   const uploadMutation = useMutation({
+    onMutate: () => {
+      onUploadingChange?.(true);
+    },
     mutationFn: async (files: File[]) => {
       const results: UploadedImageMeta[] = [];
       for (const file of files) {
@@ -169,6 +174,9 @@ export function CloudinaryUploadField({
     onError: (err) => {
       setStatusNote(null);
       setErrorMsg(err instanceof Error ? err.message : "Upload failed.");
+    },
+    onSettled: () => {
+      onUploadingChange?.(false);
     },
   });
 

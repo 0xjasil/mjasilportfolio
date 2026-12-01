@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useMutation,
@@ -22,6 +22,27 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+const NEW_PROJECT_DRAFT_KEY = "mjasil_admin_new_project_draft";
+
+function readNewProjectDraft(): CmsProject | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(NEW_PROJECT_DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as CmsProject) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearNewProjectDraft() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(NEW_PROJECT_DRAFT_KEY);
+  } catch {
+    // ignore storage failures
+  }
+}
+
 export function AdminProjectEditorPage({ id }: { id: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -36,6 +57,10 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
 
   const [form, setForm] = useState<CmsProject>(() => {
     if (existing) return existing;
+    if (id === "new") {
+      const draft = readNewProjectDraft();
+      if (draft) return draft;
+    }
     return {
       id: `proj-${crypto.randomUUID().slice(0, 8)}`,
       slug: "",
@@ -73,27 +98,25 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
   const [stillsText, setStillsText] = useState(
     (form.details.stills ?? []).join("\n")
   );
+  const [activeUploads, setActiveUploads] = useState(0);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const saveMutation = useMutation({
-    mutationFn: (payload: CmsProject) => saveProjectFn({ data: payload }),
-    onSuccess: async (saved) => {
-      setErrorMsg(null);
-      setSaveMsg("Saved and synced to portfolio.");
-      await queryClient.invalidateQueries({ queryKey: ["cms"] });
-      if (id === "new") {
-        navigate({ to: "/admin/projects/$id", params: { id: saved.id } });
-      }
-    },
-    onError: (err) => {
-      setSaveMsg(null);
-      setErrorMsg(err instanceof Error ? err.message : "Could not save project.");
-    },
-  });
+  const formRef = useRef(form);
+  formRef.current = form;
+  const stillsRef = useRef(stillsText);
+  stillsRef.current = stillsText;
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (id !== "new" || typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(NEW_PROJECT_DRAFT_KEY, JSON.stringify(form));
+    } catch {
+      // ignore storage failures
+    }
+  }, [id, form]);
+
+  const buildPayload = (base: CmsProject, nextStillsText = stillsText): CmsProject => {
     const parsedVimeoId = parseVimeoId(vimeoInput);
     const servicesList = servicesText
       .split("\n")
@@ -108,45 +131,84 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           .filter(Boolean)
       )
       .filter((g) => g.length > 0);
-    const stillsList = stillsText
+    const stillsList = nextStillsText
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const safeSlug = slugify(form.slug) || slugify(form.client) || form.id;
-    const coverImage = form.image.trim();
-    if (!coverImage) {
-      setSaveMsg(null);
-      setErrorMsg("Please upload or enter a Cover Image URL before saving.");
-      return;
-    }
+    const safeSlug = slugify(base.slug) || slugify(base.client) || base.id;
+    const coverImage = base.image.trim();
 
-    const nextPayload: CmsProject = {
-      ...form,
+    return {
+      ...base,
       slug: safeSlug,
       image: coverImage,
-      thumb: form.thumb.trim() || coverImage,
+      thumb: base.thumb.trim() || coverImage,
       vimeo: parsedVimeoId
         ? {
             id: parsedVimeoId,
             url: vimeoInput.trim().startsWith("http")
               ? vimeoInput.trim()
               : `https://vimeo.com/${parsedVimeoId}`,
-            thumb: form.vimeo?.thumb || form.thumb || form.image,
+            thumb: base.vimeo?.thumb || base.thumb || coverImage,
             vertical: vimeoVertical,
-            start: form.vimeo?.start ?? 0,
+            start: base.vimeo?.start ?? 0,
           }
         : null,
       details: {
-        ...form.details,
+        ...base.details,
         services: servicesList.length ? [servicesList] : [],
         credits: creditsGroups,
         stills: stillsList.length ? stillsList : undefined,
       },
       updatedAt: new Date().toISOString(),
     };
+  };
 
-    saveMutation.mutate(nextPayload);
+  const persistUploadedMedia = async (updatedForm: CmsProject, nextStillsText?: string) => {
+    if (id === "new" || !updatedForm.image.trim()) return;
+    try {
+      const saved = await saveProjectFn({
+        data: buildPayload(updatedForm, nextStillsText),
+      });
+      setForm((prev) => ({ ...prev, updatedAt: saved.updatedAt }));
+      setSaveMsg("Uploaded image synced to database.");
+      await queryClient.invalidateQueries({ queryKey: ["cms"] });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Image uploaded, but auto-save failed."
+      );
+    }
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: (payload: CmsProject) => saveProjectFn({ data: payload }),
+    onSuccess: async () => {
+      setErrorMsg(null);
+      setSaveMsg("Saved and synced to portfolio.");
+      if (id === "new") clearNewProjectDraft();
+      await queryClient.invalidateQueries({ queryKey: ["cms"] });
+      await navigate({ to: "/admin" });
+    },
+    onError: (err) => {
+      setSaveMsg(null);
+      setErrorMsg(err instanceof Error ? err.message : "Could not save project.");
+    },
+  });
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (activeUploads > 0) {
+      setErrorMsg("Wait for image upload to finish before saving.");
+      return;
+    }
+    if (!form.image.trim()) {
+      setSaveMsg(null);
+      setErrorMsg("Please upload or enter a Cover Image URL before saving.");
+      return;
+    }
+
+    saveMutation.mutate(buildPayload(form));
   };
 
   const toggleCat = (cat: "production" | "creative") => {
@@ -189,10 +251,16 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           )}
           <button
             type="submit"
-            disabled={saveMutation.isPending}
+            disabled={saveMutation.isPending || activeUploads > 0}
             className="btn-bracket is-active"
           >
-            <span>{saveMutation.isPending ? "Saving..." : "Save project"}</span>
+            <span>
+              {activeUploads > 0
+                ? "Uploading image..."
+                : saveMutation.isPending
+                  ? "Saving..."
+                  : "Save project"}
+            </span>
           </button>
         </div>
       </div>
@@ -333,6 +401,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
               value={form.image}
               showPreview={false}
               placeholder="https://res.cloudinary.com/..."
+              onUploadingChange={(u) => setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
               onChange={(url) =>
                 setForm((prev) => ({
                   ...prev,
@@ -340,11 +409,19 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
                 }))
               }
               onUploaded={(res) => {
-                setForm((prev) => ({
-                  ...prev,
+                const latest = formRef.current;
+                const shouldSyncThumb =
+                  !latest.thumb ||
+                  latest.thumb === latest.image ||
+                  latest.thumb.startsWith("/projects/");
+                const nextForm: CmsProject = {
+                  ...latest,
                   image: res.url,
-                  thumb: prev.thumb ? prev.thumb : res.thumbUrl,
-                }));
+                  thumb: shouldSyncThumb ? res.thumbUrl : latest.thumb,
+                };
+                formRef.current = nextForm;
+                setForm(nextForm);
+                void persistUploadedMedia(nextForm);
               }}
             />
 
@@ -354,7 +431,14 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
               value={form.thumb}
               showPreview={false}
               placeholder="https://res.cloudinary.com/..."
-              onChange={(url) => setForm({ ...form, thumb: url })}
+              onUploadingChange={(u) => setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
+              onChange={(url) => setForm((prev) => ({ ...prev, thumb: url }))}
+              onUploaded={(res) => {
+                const nextForm: CmsProject = { ...formRef.current, thumb: res.url };
+                formRef.current = nextForm;
+                setForm(nextForm);
+                void persistUploadedMedia(nextForm);
+              }}
             />
           </div>
 
@@ -477,26 +561,41 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
             value=""
             multiple
             showPreview={false}
+            onUploadingChange={(u) => setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
             onChange={() => {}}
-            onUploaded={(res) =>
-              setStillsText((prev) =>
-                prev.trim() ? `${prev.trim()}\n${res.url}` : res.url
-              )
-            }
+            onUploaded={(res) => {
+              const cur = stillsRef.current.trim();
+              const nextText = cur ? `${cur}\n${res.url}` : res.url;
+              stillsRef.current = nextText;
+              setStillsText(nextText);
+              void persistUploadedMedia(formRef.current, nextText);
+            }}
           />
         </div>
       </section>
 
       <div className="flex justify-end gap-4 pb-8">
-        <Link to="/admin/projects" className="btn-bracket">
+        <Link
+          to="/admin/projects"
+          className="btn-bracket"
+          onClick={() => {
+            if (id === "new") clearNewProjectDraft();
+          }}
+        >
           <span>Cancel</span>
         </Link>
         <button
           type="submit"
-          disabled={saveMutation.isPending}
+          disabled={saveMutation.isPending || activeUploads > 0}
           className="btn-bracket is-active"
         >
-          <span>{saveMutation.isPending ? "Saving..." : "Save project"}</span>
+          <span>
+            {activeUploads > 0
+              ? "Uploading image..."
+              : saveMutation.isPending
+                ? "Saving..."
+                : "Save project"}
+          </span>
         </button>
       </div>
     </form>
