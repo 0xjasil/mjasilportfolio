@@ -118,6 +118,7 @@ export function AdminGalleryPage() {
           label="Image URL *"
           required
           folder="portfolio/gallery"
+          ratio="3:4 / 16:10"
           value={newSrc}
           placeholder="https://res.cloudinary.com/..."
           onChange={setNewSrc}
@@ -181,6 +182,7 @@ export function AdminGalleryPage() {
               label="Image URL *"
               required
               folder="portfolio/gallery"
+              ratio="3:4 / 16:10"
               value={editing.src}
               onChange={(url) => setEditing({ ...editing, src: url })}
               onUploaded={(res) =>

@@ -132,6 +132,7 @@ export function AdminPagesEditorPage() {
             label="Brand Logo URL"
             required
             folder="portfolio/brand"
+            ratio="1:1"
             value={site.home.logo}
             showPreview={false}
             placeholder="/jasil-portrait.png"

@@ -26,6 +26,7 @@ interface CloudinaryUploadFieldProps {
   placeholder?: string;
   multiple?: boolean;
   showPreview?: boolean;
+  ratio?: string;
   onChange: (url: string) => void;
   onUploaded?: (result: UploadedImageMeta) => void;
   onUploadingChange?: (uploading: boolean) => void;
@@ -64,6 +65,7 @@ export function CloudinaryUploadField({
   placeholder = "https://res.cloudinary.com/...",
   multiple = false,
   showPreview = true,
+  ratio,
   onChange,
   onUploaded,
   onUploadingChange,
@@ -220,7 +222,14 @@ export function CloudinaryUploadField({
       {!multiple && (
         <label className="block">
           <span className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs uppercase text-[var(--asa-gray)]">
-            <span>{label}</span>
+            <span className="flex flex-wrap items-center gap-2">
+              <span>{label}</span>
+              {ratio && (
+                <span className="border border-[var(--asa-dim)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--asa-white)]">
+                  Ratio {ratio}
+                </span>
+              )}
+            </span>
             <span className="font-mono text-[10px]">
               {mediaConfig?.configured
                 ? `Cloudinary CDN (${mediaConfig.cloudName} · ${
@@ -278,8 +287,9 @@ export function CloudinaryUploadField({
                 : "Drop image or click to upload"}
           </p>
           <p className="text-[10px] text-[var(--asa-gray)]">
+            {ratio ? `Ratio ${ratio} · ` : ""}
             {multiple
-              ? "Select multiple files at once or add slots below · PNG, JPG, WebP, SVG · Max 8MB each"
+              ? "Select 1 or more files · PNG, JPG, WebP, SVG · Max 8MB"
               : "PNG, JPG, WebP, SVG · Max 8MB"}
           </p>
         </div>

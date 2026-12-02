@@ -458,6 +458,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
               label="Cover Image URL *"
               required
               folder="portfolio/projects"
+              ratio="16:10 / 16:9"
               value={form.image}
               showPreview={false}
               placeholder="https://res.cloudinary.com/..."
@@ -496,6 +497,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
             <CloudinaryUploadField
               label="Carousel Thumbnail URL (optional — auto-resized via Cloudinary)"
               folder="portfolio/thumbs"
+              ratio="3:2 (1.49:1)"
               value={form.thumb}
               showPreview={false}
               placeholder="https://res.cloudinary.com/..."
@@ -651,6 +653,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           <CloudinaryUploadField
             label="Batch Upload Stills"
             folder="portfolio/stills"
+            ratio="16:10 / 16:9"
             value=""
             multiple
             showPreview={false}
@@ -723,6 +726,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
                   <CloudinaryUploadField
                     label={`Still ${idx + 1} URL`}
                     folder="portfolio/stills"
+                    ratio="16:10 / 16:9"
                     value={stillUrl}
                     showPreview={false}
                     placeholder="https://res.cloudinary.com/..."
