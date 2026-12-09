@@ -82,8 +82,10 @@ export const ASA_WORK: SeedProject[] = [
     client: "MOODEST",
     project: "E-commerce Platform",
     extra: "Full-Stack",
-    image: "/projects/moodest.svg",
-    thumb: "/projects/moodest.svg",
+    image:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
+    thumb:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto,w_600,c_limit/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
     cat: ["production", "creative"],
     highlight: true,
     vimeo: null,
@@ -114,14 +116,28 @@ export const ASA_WORK: SeedProject[] = [
         {
           type: "stills",
           images: [
-            { src: "/projects/moodest.svg", alt: "MOODEST E-commerce Platform" },
-            { src: "/projects/api-stack.svg", alt: "MOODEST Stack Architecture" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
+              alt: "Modest Studio — Storefront Hero",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804327/mjasil-portfolio/stills/eythasgbgzbubrzevqsh.jpg",
+              alt: "Modest Studio — Abaya Categories & New Arrivals",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804327/mjasil-portfolio/stills/kgdqxk0co67pck5gbdqs.jpg",
+              alt: "Modest Studio — Editorial Collection Grid",
+            },
           ],
         },
       ],
-      stills: ["/projects/moodest.svg", "/projects/api-stack.svg"],
+      stills: [
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804327/mjasil-portfolio/stills/eythasgbgzbubrzevqsh.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804327/mjasil-portfolio/stills/kgdqxk0co67pck5gbdqs.jpg",
+      ],
       links: [
-        { label: "Live Store", url: "https://modeststudio.vercel.app/" },
+        { label: "Live Store", url: "https://modest-eta.vercel.app/" },
         {
           label: "Admin Panel",
           url: "https://modest-admpanel.vercel.app/dashboard-login",
@@ -135,9 +151,9 @@ export const ASA_WORK: SeedProject[] = [
     project: "EdTech Web Platform",
     extra: "Full-Stack",
     image:
-      "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
     thumb:
-      "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto,w_600,c_limit/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
     cat: ["production"],
     highlight: true,
     vimeo: null,
@@ -169,20 +185,28 @@ export const ASA_WORK: SeedProject[] = [
           type: "stills",
           images: [
             {
-              src: "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
-              alt: "Architecture Next — LMS Courses Platform",
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
+              alt: "Architecture Next — Courses & Hero",
             },
-            { src: "/projects/lms.svg", alt: "Learning Management System Overview" },
-            { src: "/projects/api-stack.svg", alt: "LMS Backend API Flow" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/stills/hzqrxvv0aa3vmytbntnt.jpg",
+              alt: "Architecture Next — Curriculum Grid",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804312/mjasil-portfolio/stills/coiplftqxmwvlaxnaexz.jpg",
+              alt: "Architecture Next — AI Design Workshops",
+            },
           ],
         },
       ],
       stills: [
-        "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
-        "/projects/lms.svg",
-        "/projects/api-stack.svg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/stills/hzqrxvv0aa3vmytbntnt.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804312/mjasil-portfolio/stills/coiplftqxmwvlaxnaexz.jpg",
       ],
-      links: [{ label: "Live Site", url: "https://www.architecturenext.in/" }],
+      links: [
+        { label: "Live Site", url: "https://www.architecturenext.in/courses" },
+      ],
     },
   },
   {
@@ -321,8 +345,10 @@ export const ASA_WORK: SeedProject[] = [
     client: "ATTIKS",
     project: "Architecture Studio Website",
     extra: "Web Design",
-    image: "/projects/attiks.svg",
-    thumb: "/projects/attiks.svg",
+    image:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/projects/sorwrkz3qrdg6rwxosob.jpg",
+    thumb:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto,w_600,c_limit/v1796804337/mjasil-portfolio/projects/sorwrkz3qrdg6rwxosob.jpg",
     cat: ["creative", "production"],
     highlight: true,
     vimeo: null,
@@ -349,12 +375,26 @@ export const ASA_WORK: SeedProject[] = [
         {
           type: "stills",
           images: [
-            { src: "/projects/attiks.svg", alt: "ATTIKS studio website" },
-            { src: "/projects/api-stack.svg", alt: "ATTIKS site build" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/projects/sorwrkz3qrdg6rwxosob.jpg",
+              alt: "ATTIKS Architecture — Hero Showcase",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/stills/ug3ustt6ixfhqto4ca5h.jpg",
+              alt: "ATTIKS Architecture — Studio Team",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/stills/g3wqeolx2vzzj5hcitwl.jpg",
+              alt: "ATTIKS Architecture — Residential & Client Reviews",
+            },
           ],
         },
       ],
-      stills: ["/projects/attiks.svg", "/projects/api-stack.svg"],
+      stills: [
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/projects/sorwrkz3qrdg6rwxosob.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/stills/ug3ustt6ixfhqto4ca5h.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804337/mjasil-portfolio/stills/g3wqeolx2vzzj5hcitwl.jpg",
+      ],
       links: [{ label: "Live Site", url: "https://attiks-fr.vercel.app/" }],
     },
   },
@@ -363,8 +403,10 @@ export const ASA_WORK: SeedProject[] = [
     client: "KARTEEVO",
     project: "Superstore & Admin",
     extra: "E-commerce",
-    image: "/projects/karteevo.svg",
-    thumb: "/projects/karteevo.svg",
+    image:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/projects/xyb2qz5chvlirvhghymf.jpg",
+    thumb:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto,w_600,c_limit/v1796804335/mjasil-portfolio/projects/xyb2qz5chvlirvhghymf.jpg",
     cat: ["production"],
     highlight: true,
     vimeo: null,
@@ -391,12 +433,26 @@ export const ASA_WORK: SeedProject[] = [
         {
           type: "stills",
           images: [
-            { src: "/projects/karteevo.svg", alt: "Karteevo storefront" },
-            { src: "/projects/api-stack.svg", alt: "Karteevo commerce stack" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/projects/xyb2qz5chvlirvhghymf.jpg",
+              alt: "Karteevo — Superstore & Search Header",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/stills/uwpl7q5tfy18ktmkz99w.jpg",
+              alt: "Karteevo — Category Discovery & Favorites",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/stills/u4p6ypjez0uho0kyqs41.jpg",
+              alt: "Karteevo — Atelier Standard & Sweepstakes",
+            },
           ],
         },
       ],
-      stills: ["/projects/karteevo.svg", "/projects/api-stack.svg"],
+      stills: [
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/projects/xyb2qz5chvlirvhghymf.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/stills/uwpl7q5tfy18ktmkz99w.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804335/mjasil-portfolio/stills/u4p6ypjez0uho0kyqs41.jpg",
+      ],
       links: [
         { label: "Live Store", url: "https://www.karteevo.com/" },
         {
@@ -411,8 +467,10 @@ export const ASA_WORK: SeedProject[] = [
     client: "MORYELLE BEAUTÉ",
     project: "Beauty Store & Admin",
     extra: "E-commerce",
-    image: "/projects/moryella.svg",
-    thumb: "/projects/moryella.svg",
+    image:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804323/mjasil-portfolio/projects/yhshgpqw02dqnk1vdptg.jpg",
+    thumb:
+      "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto,w_600,c_limit/v1796804323/mjasil-portfolio/projects/yhshgpqw02dqnk1vdptg.jpg",
     cat: ["production", "creative"],
     highlight: true,
     vimeo: null,
@@ -439,12 +497,26 @@ export const ASA_WORK: SeedProject[] = [
         {
           type: "stills",
           images: [
-            { src: "/projects/moryella.svg", alt: "Moryelle Beauté storefront" },
-            { src: "/projects/api-stack.svg", alt: "Moryelle admin system" },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804323/mjasil-portfolio/projects/yhshgpqw02dqnk1vdptg.jpg",
+              alt: "Moryelle Beauté — Luxury Storefront Hero",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804323/mjasil-portfolio/stills/wmhtqj95ykvrcrxcrtle.jpg",
+              alt: "Moryelle Beauté — Curated Categories",
+            },
+            {
+              src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804324/mjasil-portfolio/stills/rnevfioqxrvv7fpg25mf.jpg",
+              alt: "Moryelle Beauté — Skincare Catalog",
+            },
           ],
         },
       ],
-      stills: ["/projects/moryella.svg", "/projects/api-stack.svg"],
+      stills: [
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804323/mjasil-portfolio/projects/yhshgpqw02dqnk1vdptg.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804323/mjasil-portfolio/stills/wmhtqj95ykvrcrxcrtle.jpg",
+        "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804324/mjasil-portfolio/stills/rnevfioqxrvv7fpg25mf.jpg",
+      ],
       links: [
         { label: "Live Store", url: "https://moryella.vercel.app/" },
         { label: "Admin Panel", url: "https://moryella-admin.vercel.app/" },
@@ -565,16 +637,16 @@ export const ASA_LORE_CARDS: SeedLoreCard[] = [
   {
     n: 1,
     title: "MOODEST — Abaya E-Commerce Platform Architecture",
-    src: "/projects/moodest.svg",
+    src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
     w: 1600,
     h: 1000,
   },
   {
     n: 2,
     title: "Architecture Next LMS — Courses & Student Workflows",
-    src: "https://res.cloudinary.com/smyenhjq/image/upload/v1796137033/mjasil-portfolio/projects/rhna4vbwtfxwdlsxcbkl.jpg",
-    w: 497,
-    h: 1024,
+    src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
+    w: 1600,
+    h: 1000,
   },
   {
     n: 3,
