@@ -71,6 +71,7 @@ export function createSeedDatabase(): CmsDatabase {
           images: sl.images,
         })),
         stills: p.details.stills,
+        links: p.details.links ?? [],
       },
       updatedAt: now,
     })),

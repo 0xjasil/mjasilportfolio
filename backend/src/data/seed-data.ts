@@ -29,6 +29,7 @@ export interface SeedProject {
     credits: string[][];
     slides: SeedProjectSlide[];
     stills?: string[];
+    links?: { label: string; url: string }[];
   };
 }
 
@@ -119,6 +120,13 @@ export const ASA_WORK: SeedProject[] = [
         },
       ],
       stills: ["/projects/moodest.svg", "/projects/api-stack.svg"],
+      links: [
+        { label: "Live Store", url: "https://modeststudio.vercel.app/" },
+        {
+          label: "Admin Panel",
+          url: "https://modest-admpanel.vercel.app/dashboard-login",
+        },
+      ],
     },
   },
   {
@@ -174,6 +182,7 @@ export const ASA_WORK: SeedProject[] = [
         "/projects/lms.svg",
         "/projects/api-stack.svg",
       ],
+      links: [{ label: "Live Site", url: "https://www.architecturenext.in/" }],
     },
   },
   {
@@ -263,6 +272,183 @@ export const ASA_WORK: SeedProject[] = [
         },
       ],
       stills: ["/projects/corporate.svg", "/projects/ai-video.svg"],
+    },
+  },
+  {
+    slug: "shaa-inventory",
+    client: "SHAA INVENTORY",
+    project: "Inventory Management System",
+    extra: "Full-Stack",
+    image: "/projects/shaa-inventory.svg",
+    thumb: "/projects/shaa-inventory.svg",
+    cat: ["production"],
+    highlight: true,
+    vimeo: null,
+    details: {
+      relevance:
+        "An inventory management system for tracking stock, suppliers and purchase movement — role-based access, product and variant records, low-stock signals and reporting views for day-to-day operations.",
+      services: [
+        [
+          "Inventory & Stock Tracking",
+          "Role-Based Authentication",
+          "Reports & Analytics",
+          "REST API Development",
+        ],
+      ],
+      credits: [
+        [
+          "Role Full-Stack Developer — Mohamed Jasil",
+          "Frontend React · Tailwind CSS",
+          "Backend Node.js · REST APIs",
+        ],
+        ["Database PostgreSQL · Prisma", "Deployment Vercel"],
+      ],
+      slides: [
+        {
+          type: "stills",
+          images: [
+            { src: "/projects/shaa-inventory.svg", alt: "SHAA Inventory dashboard" },
+            { src: "/projects/api-stack.svg", alt: "SHAA inventory data model" },
+          ],
+        },
+      ],
+      stills: ["/projects/shaa-inventory.svg", "/projects/api-stack.svg"],
+      links: [{ label: "Live App", url: "https://shaa-inventory.vercel.app/" }],
+    },
+  },
+  {
+    slug: "attiks",
+    client: "ATTIKS",
+    project: "Architecture Studio Website",
+    extra: "Web Design",
+    image: "/projects/attiks.svg",
+    thumb: "/projects/attiks.svg",
+    cat: ["creative", "production"],
+    highlight: true,
+    vimeo: null,
+    details: {
+      relevance:
+        "A studio website for a Kerala-based architecture practice — project case studies, spatial photography and service pages structured around climate, material and context.",
+      services: [
+        [
+          "Editorial Web Design",
+          "Front-End Development",
+          "Project Gallery & Case Studies",
+          "Responsive Motion",
+        ],
+      ],
+      credits: [
+        [
+          "Role Developer — Mohamed Jasil",
+          "Frontend React · Tailwind CSS",
+          "Motion & Transitions",
+        ],
+        ["Deployment Vercel", "Live attiks-fr.vercel.app"],
+      ],
+      slides: [
+        {
+          type: "stills",
+          images: [
+            { src: "/projects/attiks.svg", alt: "ATTIKS studio website" },
+            { src: "/projects/api-stack.svg", alt: "ATTIKS site build" },
+          ],
+        },
+      ],
+      stills: ["/projects/attiks.svg", "/projects/api-stack.svg"],
+      links: [{ label: "Live Site", url: "https://attiks-fr.vercel.app/" }],
+    },
+  },
+  {
+    slug: "karteevo",
+    client: "KARTEEVO",
+    project: "Superstore & Admin",
+    extra: "E-commerce",
+    image: "/projects/karteevo.svg",
+    thumb: "/projects/karteevo.svg",
+    cat: ["production"],
+    highlight: true,
+    vimeo: null,
+    details: {
+      relevance:
+        "An all-category online superstore with cart, checkout and weekly reward mechanics, paired with an admin dashboard for catalogue, orders and inventory management.",
+      services: [
+        [
+          "E-commerce Storefront",
+          "Cart & Checkout Flow",
+          "Admin Dashboard",
+          "Catalogue & Order Management",
+        ],
+      ],
+      credits: [
+        [
+          "Role Full-Stack Developer — Mohamed Jasil",
+          "Frontend React · Next.js · Tailwind CSS",
+          "Backend Node.js · REST APIs",
+        ],
+        ["Database PostgreSQL", "Live karteevo.com"],
+      ],
+      slides: [
+        {
+          type: "stills",
+          images: [
+            { src: "/projects/karteevo.svg", alt: "Karteevo storefront" },
+            { src: "/projects/api-stack.svg", alt: "Karteevo commerce stack" },
+          ],
+        },
+      ],
+      stills: ["/projects/karteevo.svg", "/projects/api-stack.svg"],
+      links: [
+        { label: "Live Store", url: "https://www.karteevo.com/" },
+        {
+          label: "Admin Dashboard",
+          url: "https://karteevoadmin.vercel.app/dashboard-login",
+        },
+      ],
+    },
+  },
+  {
+    slug: "moryella",
+    client: "MORYELLE BEAUTÉ",
+    project: "Beauty Store & Admin",
+    extra: "E-commerce",
+    image: "/projects/moryella.svg",
+    thumb: "/projects/moryella.svg",
+    cat: ["production", "creative"],
+    highlight: true,
+    vimeo: null,
+    details: {
+      relevance:
+        "A luxury beauty and cosmetics storefront — skincare, couture cosmetics, fragrance and wellness collections — with a companion admin panel for products, orders and content.",
+      services: [
+        [
+          "Luxury Storefront Design",
+          "Product & Collection Pages",
+          "Admin Dashboard",
+          "Order Management",
+        ],
+      ],
+      credits: [
+        [
+          "Role Full-Stack Developer — Mohamed Jasil",
+          "Frontend React · Next.js · Tailwind CSS",
+          "Backend Node.js · REST APIs",
+        ],
+        ["Database PostgreSQL", "Live moryella.vercel.app"],
+      ],
+      slides: [
+        {
+          type: "stills",
+          images: [
+            { src: "/projects/moryella.svg", alt: "Moryelle Beauté storefront" },
+            { src: "/projects/api-stack.svg", alt: "Moryelle admin system" },
+          ],
+        },
+      ],
+      stills: ["/projects/moryella.svg", "/projects/api-stack.svg"],
+      links: [
+        { label: "Live Store", url: "https://moryella.vercel.app/" },
+        { label: "Admin Panel", url: "https://moryella-admin.vercel.app/" },
+      ],
     },
   },
 ];

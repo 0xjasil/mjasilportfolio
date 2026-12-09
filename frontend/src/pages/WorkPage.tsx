@@ -315,6 +315,7 @@ export function WorkPage({ cat }: { cat?: "production" | "creative" | undefined 
                 alt={activeProject.client}
                 widthHint={1920}
                 priority
+                autoFit
               />
             </div>
             {activeProject.vimeo && (

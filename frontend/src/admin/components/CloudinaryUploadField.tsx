@@ -8,7 +8,13 @@ import {
   uploadMediaFn,
 } from "@frontend/lib/cms-api";
 import { optimizeCdnImage } from "@frontend/lib/cdn";
+import { compressImageFile } from "@frontend/lib/image-pipeline";
 import { LazyImage } from "@frontend/components/Motion";
+
+function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 export interface UploadedImageMeta {
   url: string;
@@ -114,13 +120,23 @@ export function CloudinaryUploadField({
     },
     mutationFn: async (files: File[]) => {
       const results: UploadedImageMeta[] = [];
-      for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-          throw new Error(`Unsupported file "${file.name}". Select an image.`);
+      let originalBytes = 0;
+      let uploadedBytes = 0;
+
+      for (const selected of files) {
+        if (!selected.type.startsWith("image/")) {
+          throw new Error(`Unsupported file "${selected.name}". Select an image.`);
         }
-        if (file.size > 8 * 1024 * 1024) {
-          throw new Error(`"${file.name}" exceeds the 8MB limit.`);
+        if (selected.size > 8 * 1024 * 1024) {
+          throw new Error(`"${selected.name}" exceeds the 8MB limit.`);
         }
+
+        // Downscale and re-encode before the file leaves the browser so oversized
+        // screenshots never land on the CDN at full weight.
+        const compressed = await compressImageFile(selected);
+        originalBytes += compressed.originalBytes;
+        uploadedBytes += compressed.bytes;
+        const file = compressed.file;
 
         // Request upload signature first so large images upload directly to Cloudinary without hitting serverless body limits.
         const sig = await signMediaUploadFn({ folder });
@@ -183,9 +199,9 @@ export function CloudinaryUploadField({
           storage: res.storage,
         });
       }
-      return results;
+      return { results, originalBytes, uploadedBytes };
     },
-    onSuccess: (results) => {
+    onSuccess: ({ results, originalBytes, uploadedBytes }) => {
       setErrorMsg(null);
       const first = results[0];
       if (!multiple && first) {
@@ -196,10 +212,14 @@ export function CloudinaryUploadField({
         first?.storage === "cloudinary"
           ? "Uploaded to Cloudinary CDN ✓"
           : "Saved inline (set CLOUDINARY_* in .env for CDN upload)";
+      const compressionLabel =
+        originalBytes > uploadedBytes
+          ? ` · compressed ${formatBytes(originalBytes)} → ${formatBytes(uploadedBytes)}`
+          : " · already optimised";
       setStatusNote(
-        results.length > 1
+        (results.length > 1
           ? `${results.length} images ${first?.storage === "cloudinary" ? "pushed to Cloudinary CDN ✓" : "added"}`
-          : storageLabel
+          : storageLabel) + compressionLabel
       );
     },
     onError: (err) => {

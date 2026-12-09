@@ -221,21 +221,49 @@ export function LazyImage({
   widthHint,
   priority = false,
   className = "",
+  autoFit = false,
+  onLoad,
   ...rest
 }: Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "loading"> & {
   src: string;
   alt: string;
   widthHint?: number;
   priority?: boolean;
+  /**
+   * Let portrait uploads letterbox instead of being cropped by a landscape frame.
+   * Aspect-correct files keep the default cover crop.
+   */
+  autoFit?: boolean;
 }) {
+  const [portrait, setPortrait] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // A cached image can finish loading before hydration attaches onLoad,
+  // so re-measure once the element is mounted.
+  useEffect(() => {
+    if (!autoFit) return;
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setPortrait(img.naturalHeight > img.naturalWidth * 1.02);
+    }
+  }, [autoFit, src]);
+
   return (
     <img
+      ref={imgRef}
       src={optimizeCdnImage(src, widthHint)}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={priority ? "high" : "low"}
-      className={className}
+      className={portrait ? `${className} is-portrait`.trim() : className}
+      onLoad={(event) => {
+        if (autoFit) {
+          const img = event.currentTarget;
+          setPortrait(img.naturalHeight > img.naturalWidth * 1.02);
+        }
+        onLoad?.(event);
+      }}
       {...rest}
     />
   );

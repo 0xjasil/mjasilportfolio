@@ -252,7 +252,13 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
       <main ref={slidesRef} className="case-slides">
         <section className="case-slide" id="slide-main">
           <div className={`case-media ${proj.vimeo?.vertical ? "vertical" : ""}`}>
-            <LazyImage src={proj.image} alt={proj.client} widthHint={1920} priority />
+            <LazyImage
+              src={proj.image}
+              alt={proj.client}
+              widthHint={1920}
+              priority
+              autoFit
+            />
             {proj.vimeo && (
               <VimeoBackdrop
                 key={proj.vimeo.id}
@@ -472,6 +478,21 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
                     </span>
                   ))}
                 </p>
+                {(proj.details.links ?? []).length > 0 && (
+                  <p className="case-project-links">
+                    {proj.details.links.map((link) => (
+                      <a
+                        key={`${link.label}-${link.url}`}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-bracket"
+                      >
+                        <span>{link.label} ↗</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
               </div>
             </div>
           </div>

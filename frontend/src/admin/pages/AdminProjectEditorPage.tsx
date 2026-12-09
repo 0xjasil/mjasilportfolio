@@ -81,6 +81,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
         credits: [[]],
         slides: [],
         stills: [],
+        links: [],
       },
       updatedAt: new Date().toISOString(),
     };
@@ -95,6 +96,11 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
   );
   const [creditsText, setCreditsText] = useState(
     form.details.credits.map((group) => group.join("\n")).join("\n\n")
+  );
+  const [linksText, setLinksText] = useState(
+    (form.details.links ?? [])
+      .map((link) => `${link.label} | ${link.url}`)
+      .join("\n")
   );
   const initialStills = form.details.stills?.length
     ? form.details.stills
@@ -138,6 +144,16 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
           .filter(Boolean)
       )
       .filter((g) => g.length > 0);
+    const linksList = linksText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [label = "", ...rest] = line.split("|");
+        const url = rest.join("|").trim();
+        return { label: label.trim() || url, url };
+      })
+      .filter((link) => link.url.length > 0);
     const stillsList = nextStills
       .map((s) => s.trim())
       .filter(Boolean);
@@ -182,6 +198,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
         slides: nextSlides,
         services: servicesList.length ? [servicesList] : [],
         credits: creditsGroups,
+        links: linksList,
         stills: stillsList.length ? stillsList : undefined,
       },
       updatedAt: new Date().toISOString(),
@@ -617,6 +634,21 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
             />
           </label>
         </div>
+
+        <label className="block">
+          <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+            Live Links (Label | URL — one per line)
+          </span>
+          <textarea
+            rows={3}
+            value={linksText}
+            onChange={(e) => setLinksText(e.target.value)}
+            placeholder={
+              "Live Site | https://example.com\nAdmin Panel | https://admin.example.com"
+            }
+            className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 font-mono text-xs focus:border-[var(--asa-white)] focus:outline-none"
+          />
+        </label>
 
         <div className="space-y-4 border-t border-[var(--asa-dim)] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

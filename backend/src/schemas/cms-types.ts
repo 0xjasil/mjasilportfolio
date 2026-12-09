@@ -28,6 +28,14 @@ export const projectDetailsSchema = z.object({
   credits: z.array(z.array(z.string())).default([]),
   slides: z.array(projectSlideSchema).default([]),
   stills: z.array(z.string()).optional(),
+  links: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        url: z.string().min(1),
+      })
+    )
+    .default([]),
 });
 
 export const cmsProjectSchema = z.object({

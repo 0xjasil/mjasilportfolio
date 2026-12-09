@@ -232,6 +232,7 @@ describe("CMS store CRUD", () => {
         services: [["Direction", "Production"]],
         credits: [["Director", "ASA Studio"]],
         slides: [],
+        links: [{ label: "Live Site", url: "https://example.com" }],
       },
       updatedAt: new Date().toISOString(),
     });

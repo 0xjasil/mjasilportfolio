@@ -14,6 +14,8 @@ export const SITE_META = {
     "Mohamed Jasil, Software Developer, Full-Stack Developer, React, Next.js, Vite, TypeScript, Node.js, Express, PostgreSQL, MongoDB, Kerala, India",
 } as const;
 
+import { optimizeCdnImage } from "./cdn";
+
 export function resolveAbsoluteUrl(srcOrPath: string): string {
   if (!srcOrPath) return SITE_META.defaultImage;
   if (srcOrPath.startsWith("http://") || srcOrPath.startsWith("https://")) {
@@ -41,7 +43,8 @@ export function buildPageHead({
   noindex = false,
 }: PageMetaInput) {
   const canonical = resolveAbsoluteUrl(path);
-  const ogImage = resolveAbsoluteUrl(image);
+  // Social previews get the same automatic format/quality as in-page images.
+  const ogImage = optimizeCdnImage(resolveAbsoluteUrl(image), 1200);
 
   return {
     meta: [
