@@ -530,8 +530,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: clamp(82px, 11vh, 116px) var(--m) clamp(150px, 24vh, 224px);
-  box-sizing: border-box;
   object-fit: contain;
   object-position: center;
   opacity: 0;
@@ -839,9 +837,8 @@ html.asa-loader-nav-in .asa-nav-links > a {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  background: #0a0a0a;
+  object-fit: cover;
+  object-position: center top;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -889,9 +886,6 @@ html.asa-loader-nav-in .asa-nav-links > a {
   :root {
     --m: var(--space-7);
     --thumb-ar: 0.9;
-  }
-  .asa-home-media {
-    padding: 88px var(--m) 180px;
   }
   .asa-brand img {
     height: 26.7px;
