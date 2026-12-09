@@ -6,6 +6,11 @@ import {
   cmsQueryKeys,
   getPortfolioBootstrapFn,
   getProjectBySlugFn } from "@frontend/lib/cms-api";
+import {
+  caseLabel,
+  primaryCategory,
+  secondaryCategory,
+} from "@frontend/lib/case-labels";
 
 type CaseStudySearch = {
   preview?: number;
@@ -247,6 +252,13 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
 
   const progressPct = Math.min(100, Math.max(0, (elapsed / duration) * 100));
 
+  // The public site labels each case study by domain, never by client name.
+  const primary = primaryCategory(proj);
+  const secondary = secondaryCategory(proj);
+  const caseNumber = caseLabel(
+    bootstrap.projects.findIndex((p) => p.slug === proj.slug)
+  );
+
   return (
     <div className="case-page">
       <main ref={slidesRef} className="case-slides">
@@ -254,7 +266,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
           <div className={`case-media ${proj.vimeo?.vertical ? "vertical" : ""}`}>
             <LazyImage
               src={proj.image}
-              alt={proj.client}
+              alt={primary}
               widthHint={1920}
               priority
               autoFit
@@ -320,8 +332,11 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
         <img src={bootstrap.siteContent.home.logo} alt="Mohamed Jasil" />
         <span className="x">/</span>
         <span className="who">
-          <RevealWords text={proj.client} revealed={revealed} />
-          <RevealWords text={`[${proj.project}]`} revealed={revealed} />
+          <RevealWords text={primary} revealed={revealed} />
+          <RevealWords
+            text={`[${secondary || caseNumber}]`}
+            revealed={revealed}
+          />
         </span>
       </Link>
 
@@ -350,7 +365,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
           </button>
           <LazyImage
             src={activeStillOverlay}
-            alt={`${proj.client} still preview`}
+            alt={`${primary} still preview`}
             widthHint={1920}
             priority
             onClick={(e) => e.stopPropagation()}
@@ -426,7 +441,7 @@ export function WorkDetailPage({ slug, preview }: { slug: string; preview?: bool
               Next project
               <span className="nc">
                 {" "}
-                | <b>{nextProj.client}</b>
+                | <b>{primaryCategory(nextProj)}</b>
               </span>
             </span>
           </Link>

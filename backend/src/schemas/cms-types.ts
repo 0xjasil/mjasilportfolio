@@ -24,6 +24,7 @@ export const projectSlideSchema = z.object({
 
 export const projectDetailsSchema = z.object({
   relevance: z.string().default(""),
+  categories: z.array(z.string().min(1)).default([]),
   services: z.array(z.array(z.string())).default([]),
   credits: z.array(z.array(z.string())).default([]),
   slides: z.array(projectSlideSchema).default([]),

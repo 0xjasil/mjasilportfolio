@@ -1013,6 +1013,21 @@ html.asa-loader-nav-in .asa-nav-links > a {
   font-size: 24px;
   line-height: 1;
   letter-spacing: -0.48px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Long domain names shorten first, so the [Case 01] label stays readable. */
+.work-row a,
+.work-row .ri {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.work-row small {
+  flex: 0 0 auto;
 }
 
 .work-row small {

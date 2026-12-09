@@ -5,6 +5,7 @@ import { LazyImage, VimeoBackdrop } from "@frontend/components/Motion";
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
+import { caseLabel, primaryCategory } from "@frontend/lib/case-labels";
 
 type WorkSearch = {
   cat?: "production" | "creative";
@@ -27,6 +28,11 @@ export function WorkPage({ cat }: { cat?: "production" | "creative" | undefined 
           !activeCat || w.cat.includes(activeCat as "production" | "creative")
       ),
     [data.projects, activeCat]
+  );
+
+  const caseIndexBySlug = useMemo(
+    () => new Map(data.projects.map((p, i) => [p.slug, i])),
+    [data.projects]
   );
 
   const N = filtered.length;
@@ -248,9 +254,9 @@ export function WorkPage({ cat }: { cat?: "production" | "creative" | undefined 
                   }}
                 >
                   <span className="ri">
-                    <b>{work.client}</b>
+                    <b>{primaryCategory(work)}</b>
                     <small>
-                      [{work.project}]{work.extra ? ` ${work.extra}` : ""}
+                      [{caseLabel(caseIndexBySlug.get(work.slug) ?? i)}]
                     </small>
                   </span>
                 </Link>
@@ -307,12 +313,12 @@ export function WorkPage({ cat }: { cat?: "production" | "creative" | undefined 
             className="work-frame"
             to="/work/$slug"
             params={{ slug: activeProject.slug }}
-            aria-label={`View case study for ${activeProject.client}`}
+            aria-label={`View case study for ${primaryCategory(activeProject)}`}
           >
             <div className="work-layer">
               <LazyImage
                 src={activeProject.image}
-                alt={activeProject.client}
+                alt={primaryCategory(activeProject)}
                 widthHint={1920}
                 priority
                 autoFit

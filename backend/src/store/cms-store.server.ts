@@ -56,6 +56,7 @@ export function createSeedDatabase(): CmsDatabase {
         : null,
       details: {
         relevance: p.details.relevance,
+        categories: p.details.categories ?? [],
         services: p.details.services,
         credits: p.details.credits,
         slides: p.details.slides.map((sl) => ({

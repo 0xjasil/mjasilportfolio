@@ -5,6 +5,11 @@ import { LazyImage, TaglineWords, VimeoBackdrop } from "@frontend/components/Mot
 import {
   cmsQueryKeys,
   getPortfolioBootstrapFn } from "@frontend/lib/cms-api";
+import {
+  caseLabel,
+  primaryCategory,
+  secondaryCategory,
+} from "@frontend/lib/case-labels";
 
 const HOLD_SECONDS = 6;
 const COPIES = 3;
@@ -405,7 +410,7 @@ export function HomePage() {
         to="/work/$slug"
         params={{ slug: activeProject.slug }}
         className="asa-home-stage"
-        aria-label={`Open project ${activeProject.client}`}
+        aria-label={`Open project ${primaryCategory(activeProject)}`}
       >
         {projects.map((p, idx) => (
           <LazyImage
@@ -451,8 +456,13 @@ export function HomePage() {
       </header>
 
       <div className="asa-home-title" aria-live="polite">
-        <b>{activeProject.client}</b>
-        <small>[{activeProject.project}]</small>
+        <b>{primaryCategory(activeProject)}</b>
+        <small>
+          [{secondaryCategory(activeProject) ||
+            caseLabel(
+              projects.findIndex((p) => p.id === activeProject.id)
+            )}]
+        </small>
       </div>
 
       <nav
@@ -570,7 +580,7 @@ export function HomePage() {
               >
                 <LazyImage
                   src={project.thumb || project.image}
-                  alt={project.client}
+                  alt={primaryCategory(project)}
                   widthHint={480}
                   priority={copy === 0 && idx < 4}
                   draggable={false}

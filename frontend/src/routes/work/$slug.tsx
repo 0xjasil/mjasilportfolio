@@ -5,6 +5,7 @@ import {
   getProjectBySlugFn,
 } from "@frontend/lib/cms-api";
 import { buildPageHead } from "@frontend/lib/seo";
+import { primaryCategory } from "@frontend/lib/case-labels";
 import { WorkDetailPage } from "@frontend/pages/WorkDetailPage";
 
 export const Route = createFileRoute("/work/$slug")({
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/work/$slug")({
       });
     }
     return buildPageHead({
-      title: `Mohamed Jasil — ${proj.client}${proj.project ? " · " + proj.project : ""}`,
+      title: `Mohamed Jasil — ${primaryCategory(proj)}`,
       description: proj.details.relevance,
       path: `/work/${proj.slug}`,
       image: proj.image,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useMutation,
@@ -13,6 +13,10 @@ import {
   saveProjectFn,
 } from "@frontend/lib/cms-api";
 import { parseVimeoId, type CmsProject } from "@frontend/types/cms-types";
+import {
+  DEFAULT_PROJECT_CATEGORIES,
+  projectCategories,
+} from "@frontend/lib/case-labels";
 import { LazyImage } from "@frontend/components/Motion";
 
 function slugify(value: string): string {
@@ -77,6 +81,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
       vimeo: null,
       details: {
         relevance: "",
+        categories: [],
         services: [[]],
         credits: [[]],
         slides: [],
@@ -108,12 +113,47 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
         .filter((s) => s.type === "stills")
         .flatMap((s) => (s.images ?? []).map((img) => img.src));
 
+  const [newCategory, setNewCategory] = useState("");
   const [stillSlots, setStillSlots] = useState<string[]>(initialStills);
   const [showBulkStills, setShowBulkStills] = useState(false);
   const [deletingStillIdx, setDeletingStillIdx] = useState<number | null>(null);
   const [activeUploads, setActiveUploads] = useState(0);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Starting list plus every category already used by another project.
+  const categoryChoices = useMemo(() => {
+    const names = new Set<string>(DEFAULT_PROJECT_CATEGORIES);
+    for (const p of data.projects) {
+      for (const name of projectCategories(p)) names.add(name);
+    }
+    for (const name of form.details.categories ?? []) names.add(name);
+    return [...names];
+  }, [data.projects, form.details.categories]);
+
+  const toggleDetailsCategory = (name: string) => {
+    setForm((prev) => {
+      const current = prev.details.categories ?? [];
+      const next = current.includes(name)
+        ? current.filter((c) => c !== name)
+        : [...current, name];
+      return { ...prev, details: { ...prev.details, categories: next } };
+    });
+  };
+
+  const addDetailsCategory = () => {
+    const name = newCategory.trim();
+    if (!name) return;
+    setForm((prev) => {
+      const current = prev.details.categories ?? [];
+      if (current.includes(name)) return prev;
+      return {
+        ...prev,
+        details: { ...prev.details, categories: [...current, name] },
+      };
+    });
+    setNewCategory("");
+  };
 
   const formRef = useRef(form);
   formRef.current = form;
@@ -195,6 +235,9 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
         : null,
       details: {
         ...base.details,
+        categories: (base.details.categories ?? [])
+          .map((name) => name.trim())
+          .filter(Boolean),
         slides: nextSlides,
         services: servicesList.length ? [servicesList] : [],
         credits: creditsGroups,
@@ -461,6 +504,67 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
             <span>{form.published ? "Published ✓" : "Draft"}</span>
           </button>
         </div>
+      </section>
+
+      {/* Public categories (shown instead of the names) */}
+      <section className="space-y-3 border border-[var(--asa-dim)] p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase text-[var(--asa-gray)]">
+            1B. Project Categories
+          </h2>
+          <span className="text-[10px] uppercase text-[var(--asa-gray)]">
+            The site shows these in place of the client and project names
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {categoryChoices.map((name) => {
+            const active = (form.details.categories ?? []).includes(name);
+            return (
+              <button
+                key={name}
+                type="button"
+                className={`btn-bracket ${active ? "is-active" : ""}`}
+                onClick={() => toggleDetailsCategory(name)}
+              >
+                <span>{active ? `${name} ✓` : name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="block min-w-[220px] flex-1">
+            <span className="mb-1 block text-xs uppercase text-[var(--asa-gray)]">
+              Create a new category
+            </span>
+            <input
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addDetailsCategory();
+                }
+              }}
+              placeholder="e.g. Booking & Reservation Systems"
+              className="w-full border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs focus:border-[var(--asa-white)] focus:outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            className="btn-bracket"
+            onClick={addDetailsCategory}
+          >
+            <span>+ Add category</span>
+          </button>
+        </div>
+
+        <p className="text-[10px] text-[var(--asa-gray)]">
+          {(form.details.categories ?? []).length
+            ? `Order on site: ${(form.details.categories ?? []).join(" → ")}`
+            : "No category picked yet. The row shows \"Selected Work\"."}
+        </p>
       </section>
 
       {/* Media & Vimeo */}

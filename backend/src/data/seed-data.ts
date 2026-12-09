@@ -25,6 +25,7 @@ export interface SeedProject {
   vimeo: SeedVimeoVideo | null;
   details: {
     relevance: string;
+    categories?: string[];
     services: string[][];
     credits: string[][];
     slides: SeedProjectSlide[];
@@ -90,6 +91,7 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: ["E-commerce Platforms", "Admin Panels & Dashboards"],
       relevance:
         "A modern abaya e-commerce platform with product management, variants, inventory, cart, checkout, and payment integration.",
       services: [
@@ -158,6 +160,11 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: [
+        "Learning Management Systems (LMS)",
+        "Full-Stack Web Applications",
+        "Admin Panels & Dashboards",
+      ],
       relevance:
         "Architecture Next — School of Internship EdTech & Learning Management platform designed to manage courses, live batches, AI-integrated design workflows, students, and enrollments.",
       services: [
@@ -220,6 +227,7 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: ["Event Management Platforms", "Full-Stack Web Applications"],
       relevance:
         "A web-based platform for managing marathon registrations, participants, and event information.",
       services: [
@@ -265,6 +273,7 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: ["Static & Dynamic Websites", "Content Management Systems (CMS)"],
       relevance:
         "Responsive business websites focused on modern design, performance, and user experience.",
       services: [
@@ -309,6 +318,10 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: [
+        "Inventory & Product Management Systems",
+        "Admin Panels & Dashboards",
+      ],
       relevance:
         "An inventory management system for tracking stock, suppliers and purchase movement — role-based access, product and variant records, low-stock signals and reporting views for day-to-day operations.",
       services: [
@@ -353,6 +366,7 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: ["Static & Dynamic Websites", "Full-Stack Web Applications"],
       relevance:
         "A studio website for a Kerala-based architecture practice — project case studies, spatial photography and service pages structured around climate, material and context.",
       services: [
@@ -411,6 +425,11 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: [
+        "E-commerce Platforms",
+        "Admin Panels & Dashboards",
+        "REST API Development & Integration",
+      ],
       relevance:
         "An all-category online superstore with cart, checkout and weekly reward mechanics, paired with an admin dashboard for catalogue, orders and inventory management.",
       services: [
@@ -475,6 +494,7 @@ export const ASA_WORK: SeedProject[] = [
     highlight: true,
     vimeo: null,
     details: {
+      categories: ["E-commerce Platforms", "Admin Panels & Dashboards"],
       relevance:
         "A luxury beauty and cosmetics storefront — skincare, couture cosmetics, fragrance and wellness collections — with a companion admin panel for products, orders and content.",
       services: [
@@ -636,14 +656,14 @@ export const ASA_CONTACT_DATA = {
 export const ASA_LORE_CARDS: SeedLoreCard[] = [
   {
     n: 1,
-    title: "MOODEST — Abaya E-Commerce Platform Architecture",
+    title: "E-Commerce Platform Architecture",
     src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804326/mjasil-portfolio/projects/m8a9clthyglmdhhdgtee.jpg",
     w: 1600,
     h: 1000,
   },
   {
     n: 2,
-    title: "Architecture Next LMS — Courses & Student Workflows",
+    title: "LMS — Courses & Student Workflows",
     src: "https://res.cloudinary.com/smyenhjq/image/upload/f_auto,q_auto/v1796804310/mjasil-portfolio/projects/h0l5kr7f0d5apxycepra.jpg",
     w: 1600,
     h: 1000,
