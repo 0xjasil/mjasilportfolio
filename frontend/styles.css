@@ -536,6 +536,16 @@
   transition: opacity 0.6s ease;
 }
 
+@media (max-aspect-ratio: 3/2) {
+  .asa-home-media {
+    top: 50%;
+    bottom: auto;
+    height: auto;
+    transform: translateY(-50%);
+    object-fit: initial;
+  }
+}
+
 .asa-home-media.on {
   opacity: 1;
 }
