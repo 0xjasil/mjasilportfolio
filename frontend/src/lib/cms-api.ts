@@ -177,15 +177,23 @@ async function apiRequest<T>(
   const cookie = await readRequestCookie();
   if (cookie) headers["Cookie"] = cookie;
 
-  const response = await fetch(apiUrl(path), {
-    method: options.method ?? "GET",
-    headers,
-    cache: "no-store",
-    credentials: "include",
-    ...(options.body === undefined
-      ? {}
-      : { body: JSON.stringify(options.body) }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), {
+      method: options.method ?? "GET",
+      headers,
+      cache: "no-store",
+      credentials: "include",
+      ...(options.body === undefined
+        ? {}
+        : { body: JSON.stringify(options.body) }),
+    });
+  } catch {
+    // A dead backend made every admin save look like a silent failure.
+    throw new Error(
+      `Cannot reach the backend API at ${apiUrl(path)}. Start the backend server and try again.`
+    );
+  }
 
   const raw = await response.text();
   let payload: unknown = null;
