@@ -19,6 +19,50 @@ import {
 } from "@frontend/lib/case-labels";
 import { LazyImage } from "@frontend/components/Motion";
 
+function StillPreview({
+  src,
+  alt,
+  widthHint,
+}: {
+  src: string;
+  alt: string;
+  widthHint: number;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div className="flex aspect-[16/10] w-full items-center justify-center border border-destructive/50 bg-[var(--asa-black)] p-3 text-center text-[10px] uppercase text-destructive">
+        <span>
+          Preview failed to load. Re-upload this still or open{" "}
+          <a
+            href={src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-[var(--asa-white)]"
+          >
+            the image
+          </a>
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <LazyImage
+      src={src}
+      alt={alt}
+      widthHint={widthHint}
+      onError={() => setFailed(true)}
+      className="aspect-[16/10] w-full object-cover object-top"
+    />
+  );
+}
+
 function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -248,20 +292,28 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
     };
   };
 
-  const persistUploadedMedia = async (updatedForm: CmsProject, nextStills?: string[]) => {
-    if (id === "new" || !updatedForm.image.trim()) return;
-    try {
-      const saved = await saveProjectFn({
-        data: buildPayload(updatedForm, nextStills ?? stillsRef.current),
-      });
-      setForm((prev) => ({ ...prev, updatedAt: saved.updatedAt }));
-      setSaveMsg("Media changes synced to database.");
-      await queryClient.invalidateQueries({ queryKey: ["cms"] });
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Media updated, but auto-save failed."
-      );
-    }
+  // A batch upload calls this once per file. Run the saves one after another so a
+  // slow early save cannot overwrite the longer stills list saved after it.
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+
+  const persistUploadedMedia = (updatedForm: CmsProject, nextStills?: string[]) => {
+    if (id === "new" || !updatedForm.image.trim()) return saveChainRef.current;
+    const run = saveChainRef.current.then(async () => {
+      try {
+        const saved = await saveProjectFn({
+          data: buildPayload(updatedForm, nextStills ?? stillsRef.current),
+        });
+        setForm((prev) => ({ ...prev, updatedAt: saved.updatedAt }));
+        setSaveMsg("Media changes synced to database.");
+        await queryClient.invalidateQueries({ queryKey: ["cms"] });
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error ? err.message : "Media updated, but auto-save failed."
+        );
+      }
+    });
+    saveChainRef.current = run;
+    return run;
   };
 
   const removeStillAt = async (idx: number) => {
@@ -850,11 +902,10 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
 
                   {stillUrl.trim() && (
                     <div className="overflow-hidden border border-[var(--asa-dim)] bg-[var(--asa-black)]">
-                      <LazyImage
+                      <StillPreview
                         src={stillUrl}
                         alt={`Still ${idx + 1}`}
                         widthHint={480}
-                        className="aspect-[16/10] w-full object-cover object-top"
                       />
                     </div>
                   )}
