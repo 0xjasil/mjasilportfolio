@@ -229,6 +229,7 @@ describe("CMS store CRUD", () => {
       vimeo: null,
       details: {
         relevance: "Editorial relevance statement.",
+        categories: [],
         services: [["Direction", "Production"]],
         credits: [["Director", "ASA Studio"]],
         slides: [],

@@ -7,7 +7,14 @@ declare global {
 }
 
 export async function getPrismaClient(): Promise<PrismaClient | null> {
-  const databaseUrl = await readServerEnv("DATABASE_URL");
+  if ((await readServerEnv("ASA_DISABLE_POSTGRES")) === "1") {
+    return null;
+  }
+
+  const databaseUrl =
+    (await readServerEnv("DATABASE_URL")) ||
+    (await readServerEnv("POSTGRES_PRISMA_URL")) ||
+    (await readServerEnv("POSTGRES_URL"));
   if (!databaseUrl) return null;
 
   if (globalThis.__asaPrismaClient && globalThis.__asaPrismaUrl === databaseUrl) {

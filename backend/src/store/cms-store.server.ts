@@ -147,11 +147,9 @@ async function ensurePrismaSeeded(
   forceReset = false
 ): Promise<void> {
   if (!forceReset) {
-    const [projectCount, siteRow] = await Promise.all([
-      prisma.project.count(),
-      prisma.siteContent.findUnique({ where: { id: "primary" } }),
-    ]);
-    if (projectCount > 0 && siteRow) {
+    const siteRow = await prisma.siteContent.findUnique({ where: { id: "primary" } });
+    // Once initialized (`siteRow` exists), respect intentional deletions even if all projects/cards are deleted.
+    if (siteRow) {
       return;
     }
   }

@@ -35,6 +35,7 @@ interface CloudinaryUploadFieldProps {
   ratio?: string;
   onChange: (url: string) => void;
   onUploaded?: (result: UploadedImageMeta) => void;
+  onUploadedBatch?: (results: UploadedImageMeta[]) => void;
   onUploadingChange?: (uploading: boolean) => void;
   onDeleted?: (deletedUrl: string) => void | Promise<void>;
 }
@@ -74,6 +75,7 @@ export function CloudinaryUploadField({
   ratio,
   onChange,
   onUploaded,
+  onUploadedBatch,
   onUploadingChange,
   onDeleted,
 }: CloudinaryUploadFieldProps) {
@@ -124,16 +126,22 @@ export function CloudinaryUploadField({
       let uploadedBytes = 0;
 
       for (const selected of files) {
-        if (!selected.type.startsWith("image/")) {
+        const isImageType =
+          selected.type.startsWith("image/") ||
+          /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(selected.name);
+        if (!isImageType) {
           throw new Error(`Unsupported file "${selected.name}". Select an image.`);
         }
-        if (selected.size > 8 * 1024 * 1024) {
-          throw new Error(`"${selected.name}" exceeds the 8MB limit.`);
+        if (selected.size > 25 * 1024 * 1024) {
+          throw new Error(`"${selected.name}" exceeds the 25MB input limit.`);
         }
 
         // Downscale and re-encode before the file leaves the browser so oversized
         // screenshots never land on the CDN at full weight.
         const compressed = await compressImageFile(selected);
+        if (compressed.bytes > 8 * 1024 * 1024) {
+          throw new Error(`"${selected.name}" still exceeds the 8MB limit after compression.`);
+        }
         originalBytes += compressed.originalBytes;
         uploadedBytes += compressed.bytes;
         const file = compressed.file;
@@ -207,7 +215,11 @@ export function CloudinaryUploadField({
       if (!multiple && first) {
         onChange(first.url);
       }
-      results.forEach((item) => onUploaded?.(item));
+      if (onUploadedBatch) {
+        onUploadedBatch(results);
+      } else {
+        results.forEach((item) => onUploaded?.(item));
+      }
       const storageLabel =
         first?.storage === "cloudinary"
           ? "Uploaded to Cloudinary CDN ✓"

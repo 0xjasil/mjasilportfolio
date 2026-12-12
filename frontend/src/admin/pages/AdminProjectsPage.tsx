@@ -45,17 +45,50 @@ export function AdminProjectsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteProjectFn({ data: { id } }),
-    onSuccess: () => {
+    onSuccess: async (_res, deletedId) => {
       setDeleteError(null);
-      invalidateAll();
+      // Immediately prune the deleted project from cached admin and public lists
+      // so deleted items disappear instantly everywhere without waiting for cold refetches.
+      queryClient.setQueryData(
+        cmsQueryKeys.adminDashboard,
+        (old: { projects: Array<{ id: string }>; [k: string]: unknown } | undefined) =>
+          old
+            ? {
+                ...old,
+                projects: old.projects.filter((p) => p.id !== deletedId),
+              }
+            : old
+      );
+      queryClient.setQueryData(
+        cmsQueryKeys.publicBootstrap,
+        (
+          old:
+            | {
+                projects: Array<{ id: string }>;
+                highlightProjects: Array<{ id: string }>;
+                [k: string]: unknown;
+              }
+            | undefined
+        ) =>
+          old
+            ? {
+                ...old,
+                projects: old.projects.filter((p) => p.id !== deletedId),
+                highlightProjects: old.highlightProjects.filter(
+                  (p) => p.id !== deletedId
+                ),
+              }
+            : old
+      );
+      await invalidateAll();
     },
-    onError: (error: unknown) => {
+    onError: async (error: unknown) => {
       setDeleteError(
         error instanceof Error ? error.message : "Delete failed."
       );
       // The row may already be gone in the database even when the request reports
       // an error, so always reload the list.
-      invalidateAll();
+      await invalidateAll();
     },
   });
 

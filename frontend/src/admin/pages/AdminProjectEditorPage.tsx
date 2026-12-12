@@ -849,9 +849,9 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
               setActiveUploads((n) => Math.max(0, n + (u ? 1 : -1)))
             }
             onChange={() => {}}
-            onUploaded={(res) => {
+            onUploadedBatch={(items) => {
               const cleaned = stillsRef.current.filter((u) => u.trim().length > 0);
-              const nextSlots = [...cleaned, res.url];
+              const nextSlots = [...cleaned, ...items.map((item) => item.url)];
               stillsRef.current = nextSlots;
               setStillSlots(nextSlots);
               void persistUploadedMedia(formRef.current, nextSlots);
@@ -863,7 +863,7 @@ export function AdminProjectEditorPage({ id }: { id: string }) {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {stillSlots.map((stillUrl, idx) => (
                 <div
-                  key={`${idx}-${stillUrl.slice(0, 24)}`}
+                  key={idx}
                   className="space-y-3 border border-[var(--asa-dim)] bg-[var(--asa-faint)] p-3"
                 >
                   <div className="flex items-center justify-between gap-2">

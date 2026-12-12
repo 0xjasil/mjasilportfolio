@@ -255,6 +255,7 @@ export async function uploadMediaAsset(
   const response = await fetch(endpoint, {
     method: "POST",
     body,
+    signal: AbortSignal.timeout(25000),
   });
 
   if (!response.ok) {
@@ -337,6 +338,7 @@ export async function deleteMediaAsset(url: string): Promise<MediaDeleteResult> 
   const response = await fetch(endpoint, {
     method: "POST",
     body,
+    signal: AbortSignal.timeout(4000),
   });
 
   if (!response.ok) {
@@ -377,8 +379,16 @@ export async function deleteUnusedCloudinaryUrls(
   }
 
   if (!toDelete.length) return [];
-  const settled = await Promise.allSettled(toDelete.map((u) => deleteMediaAsset(u)));
-  return settled
-    .filter((r): r is PromiseFulfilledResult<MediaDeleteResult> => r.status === "fulfilled")
-    .map((r) => r.value);
+  const deleteAll = Promise.allSettled(toDelete.map((u) => deleteMediaAsset(u))).then(
+    (settled) =>
+      settled
+        .filter(
+          (r): r is PromiseFulfilledResult<MediaDeleteResult> => r.status === "fulfilled"
+        )
+        .map((r) => r.value)
+  );
+  const timeoutGuard = new Promise<MediaDeleteResult[]>((resolve) => {
+    setTimeout(() => resolve([]), 3500);
+  });
+  return Promise.race([deleteAll, timeoutGuard]);
 }

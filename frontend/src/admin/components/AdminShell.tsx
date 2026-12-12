@@ -3,10 +3,11 @@ import {
   Outlet,
   useLocation,
   useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminLogoutFn,
   cmsQueryKeys,
+  getSystemStatusFn,
   type AdminAuthMode,
 } from "@frontend/lib/cms-api";
 
@@ -22,6 +23,20 @@ export function AdminShell({ adminSession }: AdminShellProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const { data: systemStatus } = useQuery({
+    queryKey: cmsQueryKeys.systemStatus,
+    queryFn: () => getSystemStatusFn(),
+    enabled: adminSession.authenticated && location.pathname !== "/admin/login",
+    staleTime: 60_000,
+  });
+
+  const nonPersistentProd =
+    systemStatus?.environment === "production" &&
+    systemStatus.storage.mode !== "postgres";
+  const cdnMissingProd =
+    systemStatus?.environment === "production" &&
+    !systemStatus.cloudinary.configured;
   
 
   const logoutMutation = useMutation({
@@ -139,6 +154,26 @@ export function AdminShell({ adminSession }: AdminShellProps) {
 
         {/* Admin Workspace */}
         <main className="p-6 md:p-8">
+          {(nonPersistentProd || cdnMissingProd) && (
+            <div
+              role="alert"
+              className="mb-6 border border-destructive bg-destructive/10 p-4 text-xs text-[var(--asa-white)]"
+            >
+              <p className="font-bold uppercase text-destructive">
+                Backend Environment Warning ({systemStatus?.storage.mode})
+              </p>
+              {nonPersistentProd && (
+                <p className="mt-1 text-[var(--asa-gray)]">
+                  The backend server is running without PostgreSQL (`DATABASE_URL` missing on backend host). Deleted projects and new uploads will reset between serverless requests until `DATABASE_URL` is configured on the backend deployment.
+                </p>
+              )}
+              {cdnMissingProd && (
+                <p className="mt-1 text-[var(--asa-gray)]">
+                  Cloudinary CDN credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) are missing on the backend host; uploads fall back to inline mode.
+                </p>
+              )}
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

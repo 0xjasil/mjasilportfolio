@@ -263,10 +263,13 @@ export async function handleRequest(
       const before = await getAdminSnapshot();
       const prevProject = before.projects.find((p) => p.id === data.id);
       const saved = await upsertProject(data);
-      if (prevProject) {
+      const prevCloudUrls = collectProjectImageUrls(prevProject).filter((u) =>
+        u.includes("res.cloudinary.com")
+      );
+      if (prevCloudUrls.length > 0) {
         const after = await getAdminSnapshot();
         await deleteUnusedCloudinaryUrls(
-          collectProjectImageUrls(prevProject),
+          prevCloudUrls,
           collectActiveCmsUrls(after)
         );
       }
@@ -306,11 +309,16 @@ export async function handleRequest(
       const before = await getAdminSnapshot();
       const target = before.projects.find((p) => p.id === id);
       await deleteProject(id);
-      const after = await getAdminSnapshot();
-      const deletedAssets = await deleteUnusedCloudinaryUrls(
-        collectProjectImageUrls(target),
-        collectActiveCmsUrls(after)
+      const cloudUrls = collectProjectImageUrls(target).filter((u) =>
+        u.includes("res.cloudinary.com")
       );
+      const deletedAssets =
+        cloudUrls.length > 0
+          ? await deleteUnusedCloudinaryUrls(
+              cloudUrls,
+              collectActiveCmsUrls(await getAdminSnapshot())
+            )
+          : [];
       sendJson(res, 200, { ok: true, deletedAssets });
       return;
     }
