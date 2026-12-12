@@ -41,10 +41,25 @@ export function AdminProjectsPage() {
     onSuccess: invalidateAll,
   });
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteProjectFn({ data: { id } }),
-    onSuccess: invalidateAll,
+    onSuccess: () => {
+      setDeleteError(null);
+      invalidateAll();
+    },
+    onError: (error: unknown) => {
+      setDeleteError(
+        error instanceof Error ? error.message : "Delete failed."
+      );
+      // The row may already be gone in the database even when the request reports
+      // an error, so always reload the list.
+      invalidateAll();
+    },
   });
+
+  const deletingId = deleteMutation.isPending ? deleteMutation.variables : null;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -122,6 +137,24 @@ export function AdminProjectsPage() {
           className="w-full max-w-xs border border-[var(--asa-dim)] bg-[var(--asa-black)] px-3 py-2 text-xs text-[var(--asa-white)] focus:border-[var(--asa-white)] focus:outline-none"
         />
       </div>
+
+      {deleteError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 border border-[var(--asa-white)] bg-[var(--asa-faint)] p-3 text-xs"
+        >
+          <span>
+            <strong className="uppercase">Delete failed:</strong> {deleteError}
+          </span>
+          <button
+            type="button"
+            className="btn-bracket"
+            onClick={() => setDeleteError(null)}
+          >
+            <span>Dismiss</span>
+          </button>
+        </div>
+      )}
 
       {/* Projects Table */}
       <div className="overflow-x-auto border border-[var(--asa-dim)]">
@@ -243,18 +276,19 @@ export function AdminProjectsPage() {
                       </Link>
                       <button
                         type="button"
-                        className="btn-bracket"
+                        disabled={deleteMutation.isPending}
+                        className="btn-bracket disabled:opacity-40"
                         onClick={() => {
                           if (
                             window.confirm(
-                              `Delete project "${p.client} — ${p.project}"?`
+                              `Delete "${p.client} — ${p.project}" permanently?\n\nThis removes the project and its images from the database and Cloudinary.`
                             )
                           ) {
                             deleteMutation.mutate(p.id);
                           }
                         }}
                       >
-                        <span>Delete</span>
+                        <span>{deletingId === p.id ? "Deleting…" : "Delete"}</span>
                       </button>
                     </div>
                   </td>
